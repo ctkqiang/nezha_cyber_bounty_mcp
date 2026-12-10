@@ -8,13 +8,14 @@ Gem::Specification.new do |spec|
   spec.authors = ["哪吒网络安全的钟智强"]
   spec.email = ["johnmelodymel@qq.com"]
 
-  spec.summary = "中国漏洞赏金 MCP：补天、CNVD 与腾讯/小米/快手等企业 SRC 的授权测试与报告提交工作台。"
+  spec.summary = "中国漏洞赏金 MCP：补天、CNVD 与腾讯/小米/快手等企业 SRC 的授权测试、自动目标、报告与提交工作台。"
   spec.description = <<~DESC
     纯 Ruby 实现的 MCP stdio 服务端，面向中国漏洞赏金平台：
     补天、CNVD、腾讯 TSRC、小米 MiSRC、快手 KSRC 等 16 家平台。
     包含授权范围守卫、BAN=DDoS 封禁守卫、AES-256-GCM 凭证保险库、
-    运行时读取 lib/nezha_cyber_bounty_mcp/skills/* 的技能系统、
-    报告七道门校验、CVSS 3.1 计算，以及配合 Chrome/Edge 扩展的本地浏览器桥接，
+    207 个技能（13 个内置 + 194 个上游中文翻译）、
+    自动目标引擎与循环工程、彩色 CLI、报告七道门、CVSS 3.1 计算，
+    以及配合 Chrome/Edge 扩展的本地浏览器桥接，
     实现登录态同步、表单自动填充与提交回执回传。
   DESC
   spec.homepage = "https://github.com/ctkqiang/nezha_cyber_bounty_mcp"
@@ -28,7 +29,8 @@ Gem::Specification.new do |spec|
   # 包含 lib（含 skills/*.md）、exe、浏览器扩展与文档；不依赖 git ls-files，
   # 保证新克隆/未提交的文件也能完整打包。
   spec.files = Dir.chdir(__dir__) do
-    %w[lib/**/* exe/* extension/**/* sig/**/* README.md CHANGELOG.md LICENSE.txt]
+    %w[lib/**/* exe/* extension/**/* sig/**/* doc/**/* assets/**/* Makefile .gitbook.yaml
+       THIRD_PARTY_NOTICES.md README.md CHANGELOG.md LICENSE.txt]
       .flat_map { |pattern| Dir.glob(pattern, File::FNM_DOTMATCH) }
       .select { |path| File.file?(path) }
       .sort

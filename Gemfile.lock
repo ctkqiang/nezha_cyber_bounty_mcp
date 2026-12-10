@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    nezha_cyber_bounty_mcp (1.0.0)
+    nezha_cyber_bounty_mcp (1.1.0)
 
 GEM
   remote: https://rubygems.org/
@@ -51,7 +51,7 @@ CHECKSUMS
   irb (1.19.0)
   logger (1.7.0)
   minitest (6.0.0)
-  nezha_cyber_bounty_mcp (1.0.0)
+  nezha_cyber_bounty_mcp (1.1.0)
   pp (0.6.4)
   prettyprint (0.2.1)
   prism (1.8.2)

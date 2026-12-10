@@ -1,5 +1,47 @@
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### 新增
+
+- 彩色 CLI（`help`/`doctor`/`status`/`platforms`/`skills`/`goals` 等）：
+  中英文混排宽度计算、ANSI 颜色、进度条、表格、`NO_COLOR`/`NEZHA_COLOR`。
+- 自动目标引擎：`goal_create` 把高层目标拆成授权、登录态、技能计划、
+  侦察、验证、报告、校验、提交、回执步骤并持久化到 `goals.json`。
+- 循环工程：`goal_advance` 自动推进可判定步骤，`goal_loop` 反复推进直到
+  完成或遇到人工门；`goal_next`/`goal_complete`/`goal_block`/`goal_status`/
+  `goal_list` 配套。
+- MCP `engineering_loop` 提示词与 `nezha://goals` 资源/模板。
+- MCP 日志默认最大 verbosity（`trace`）：请求参数键、工具名、结果、
+  大小、耗时、生命周期；`logging/setLevel` 可在运行时调整。
+- 开发 Makefile：彩色 help、install/test/syntax/check/ci/build/doctor/
+  platforms/skills/goals/docs-check/clean/release。
+- GitBook 风格 `doc/` 文档站（架构、CLI、MCP、目标、报告、平台、技能、
+  桥接、日志、安全、开发、FAQ、第三方声明）。
+- GitHub Actions CI（Ruby 3.2/3.3/3.4）。
+- 项目 SVG Logo 与 PwnCamera 风格中文 README。
+
+### 技能
+
+- 导入 awesome-offensive-security-skills 的 194 篇中文逐句翻译：
+  191 个 SKILL.md + 3 个共享参考；覆盖 AI 红队、API 安全、Web 漏洞、
+  深挖实验、AD/云、网络、移动、红队、应急响应、恶意分析、OSINT 等。
+- 技能加载器支持嵌套目录、相对路径 id、`description/source/license/author`
+  元数据与 `playbook_sources` 限流。
+- 新增 `THIRD_PARTY_NOTICES.md`，保留 Apache-2.0/MIT 来源与修改说明。
+
+### 变更
+
+- 版本升至 1.1.0。
+- `report_draft` 支持 `goal_id` 自动关联目标。
+- MCP Resources 新增 `nezha://goals`、`nezha://goals/{id}` 与模板。
+- 工具数量从 27 增至 35。
+
+### 质量
+
+- 82 个 minitest 用例、1241+ 断言通过。
+- 194/194 翻译文件通过结构 QA（标题/围栏/表格/链接/footer/元数据）。
+
 ## [1.0.0] - 2026-12-10
 
 - 首个正式版本：纯 Ruby MCP（stdio，JSON-RPC 2.0）服务端。
