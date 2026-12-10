@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>哪吒赏金提交助手</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --accent: #c62828;
+        --ink: #1f2328;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 340px;
+        font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background: #fafafa;
+      }
+      header {
+        padding: 12px 14px;
+        background: #182233;
+        color: #fff;
+      }
+      header h1 { margin: 0; font-size: 14px; letter-spacing: 0.5px; }
+      header p { margin: 2px 0 0; font-size: 11px; color: #c7d2e0; }
+      main { padding: 12px 14px 16px; }
+      label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 12px; }
+      input[type="text"], input[type="password"], select {
+        width: 100%;
+        padding: 7px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: 12px;
+        background: #fff;
+      }
+      .row { display: flex; gap: 8px; }
+      .row > * { flex: 1; }
+      button {
+        margin-top: 8px;
+        width: 100%;
+        padding: 8px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button.secondary { background: #374151; }
+      button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+      button:disabled { opacity: 0.6; cursor: wait; }
+      .toggle {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 8px;
+        border: 1px dashed #f0b8b8;
+        border-radius: 6px;
+        background: #fff7f7;
+      }
+      .toggle input { margin-top: 2px; }
+      .toggle span { font-size: 11px; color: #7f1d1d; }
+      #status {
+        margin-top: 12px;
+        padding: 8px;
+        min-height: 42px;
+        border-radius: 6px;
+        background: #111827;
+        color: #d1fae5;
+        font: 11px/1.5 "SFMono-Regular", Menlo, monospace;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .hint { margin-top: 8px; font-size: 11px; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>哪吒赏金提交助手</h1>
+      <p>补天 / CNVD / 企业 SRC · 仅在授权范围使用</p>
+    </header>
+    <main>
+      <label for="endpoint">桥接 Endpoint</label>
+      <input id="endpoint" type="text" placeholder="http://127.0.0.1:8720" />
+
+      <label for="token">Bridge Token</label>
+      <input id="token" type="password" placeholder="从 MCP bridge_start 或 bridge.token 获取" />
+
+      <label for="platform">登录态所属平台</label>
+      <select id="platform">
+        <option value="butian">补天</option>
+        <option value="cnvd">CNVD</option>
+        <option value="tencent">腾讯 TSRC</option>
+        <option value="xiaomi">小米 MiSRC</option>
+        <option value="kuaishou">快手 KSRC</option>
+        <option value="alibaba">阿里 ASRC</option>
+        <option value="bytedance">字节 ByteSRC</option>
+        <option value="baidu">百度 BSRC</option>
+        <option value="jd">京东 JSRC</option>
+        <option value="meituan">美团 MSRC</option>
+        <option value="didi">滴滴 DSRC</option>
+        <option value="huawei">华为 SRC</option>
+        <option value="360">360 SRC</option>
+        <option value="netease">网易 NSRC</option>
+        <option value="oppo">OPPO OSRC</option>
+        <option value="vivo">vivo vSRC</option>
+      </select>
+
+      <button id="save">保存配置</button>
+      <button id="test" class="secondary">测试连接</button>
+      <button id="sync" class="secondary">同步登录态（先手动登录）</button>
+      <button id="poll" class="ghost">立即领取并执行命令</button>
+
+      <div class="toggle">
+        <input id="autoSubmit" type="checkbox" />
+        <span>
+          允许自动点击提交按钮（默认关闭）。开启后，MCP 执行 submit_confirm 时扩展会直接提交；
+          关闭时只填充并高亮提交按钮，由你人工确认。请自行确认平台条款允许。
+        </span>
+      </div>
+
+      <label for="reportId">提交回执（可选）</label>
+      <div class="row">
+        <input id="reportId" type="text" placeholder="RPT-20261210-AB12CD" />
+        <button id="proof" class="ghost" style="margin-top:0; flex: 0 0 96px;">回传回执</button>
+      </div>
+
+      <div id="status">等待操作…</div>
+      <p class="hint">
+        提示：登录含验证码/2FA，必须先在浏览器手动完成。同步的 Cookie 仅保存在本机 MCP 加密保险库中。
+      </p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "哪吒赏金提交助手",
+  "version": "1.0.0",
+  "description": "与 nezha-cyber-bounty-mcp 本地桥接配合：同步补天/CNVD/SRC 登录态、自动填充漏洞提交表单并回传回执。",
+  "permissions": ["storage", "tabs", "scripting", "cookies", "alarms"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://*.butian.net/*",
+    "https://*.cnvd.org.cn/*",
+    "https://*.tencent.com/*",
+    "https://*.xiaomi.com/*",
+    "https://*.kuaishou.com/*",
+    "https://*.alibaba.com/*",
+    "https://*.alipay.com/*",
+    "https://*.taobao.com/*",
+    "https://*.bytedance.com/*",
+    "https://*.douyin.com/*",
+    "https://*.feishu.cn/*",
+    "https://*.baidu.com/*",
+    "https://*.jd.com/*",
+    "https://*.meituan.com/*",
+    "https://*.dianping.com/*",
+    "https://*.didichuxing.com/*",
+    "https://*.didiglobal.com/*",
+    "https://*.huawei.com/*",
+    "https://*.360.cn/*",
+    "https://*.163.com/*",
+    "https://*.netease.com/*",
+    "https://*.oppo.com/*",
+    "https://*.vivo.com/*",
+    "https://*.vivo.com.cn/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "哪吒赏金提交助手"
+  }
+}
