@@ -4,6 +4,34 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.2.0] - 2026-12-10
+
+### 新增
+
+- FOFA 与 Censys 被动侦察：`fofa_search`、`censys_search`，
+  `recon_auth_set/status/clear` 加密保存 API 凭据；
+  FOFA 使用 email+key+qbase64，Censys 支持 Platform API（PAT+org）
+  与 Legacy API（Basic Auth）。
+- 17 家中国 SRC 适配器：携程、唯品会、哔哩哔哩、微博、小红书、拼多多、
+  荣耀、大疆、理想、微众银行、富途、东方财富、贝壳、58 同城、新浪、
+  金山办公、用友，平台总数 16 → 33。
+- 一键中文自动赏金：`bounty_auto` 创建/恢复目标并循环推进可判定步骤，
+  返回中文进度、下一步动作与恢复提示；CLI `auto`、Prompt `auto_bounty`。
+- `bounty_auto` 在未登记授权时返回 `blocked` + `scope_set` 动作，不会
+  替用户声明授权；`submit_confirm` 永不自动执行。
+
+### 变更
+
+- 工具总数 35 → 41；MCP Prompts 4 → 5；测试 82 → 92。
+- README 增加 FOFA/Censys 与一键自动赏金章节。
+- 版本升至 1.2.0。
+
+### 质量
+
+- 92 runs / 1365 assertions / 0 failures；
+- 194/194 技能翻译结构 QA 仍通过；
+- FOFA/Censys 测试使用 FakeHttp，不发真实 API 请求。
+
 ## [1.1.0] - 2026-12-10
 
 ### 新增
