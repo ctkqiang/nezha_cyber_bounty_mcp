@@ -1,6 +1,6 @@
 # 技能库
 
-当前共 **207 个技能**：
+当前共 **245 个技能**：
 
 - 13 个内置中文技能（项目原创）；
 - 194 个 `awesome-offensive-security-skills` 中文逐句翻译
@@ -72,7 +72,7 @@ author: CyberSkills-Elite
 - `search` 覆盖 id/title/description/tags/正文；
 - `related` 按漏洞类别匹配 id/name/title/description/tags；
 - `playbook_sources` 总是加入 `general`，并限制匹配数量（默认 6），
-  避免 207 个技能把 `pentest_plan` 输出撑爆。
+  避免 245 个技能把 `pentest_plan` 输出撑爆。
 
 ## 内置 13 个技能
 
@@ -92,7 +92,7 @@ author: CyberSkills-Elite
 | `unauthorized-access` | 未授权访问 |
 | `report-writing` | 补天/CNVD/SRC 报告规范 |
 
-## 上游 194 个翻译
+## 上游 232 个翻译
 
 按类别：
 
@@ -106,6 +106,7 @@ author: CyberSkills-Elite
 | `_shared` | 3 |
 | `bug-bounty-report-writer-extracted` | 1 |
 | `exploit-development` / `forensics-ir` / `malware-analysis` / `osint` | 各 1 |
+| `offensive-claude` | 38 |
 
 翻译规则：
 
@@ -115,7 +116,8 @@ author: CyberSkills-Elite
 - 上游截断/畸形内容按原样保留；
 - 每个文件保留 `source/license/author` 与文末声明。
 
-质量：194/194 通过结构 QA（标题/围栏/表格/链接/footer/元数据）。
+质量：awesome 194/194、offensive-claude 38/38 通过结构 QA
+（标题/围栏/表格/链接/footer/元数据）。
 
 来源与许可证见[第三方内容](third-party.md)。
 

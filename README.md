@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml"><img src="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.3.0-red.svg" alt="version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.4.0-red.svg" alt="version"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
   <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-3.2%2B-CC342D.svg" alt="Ruby"></a>
   <a href="doc/mcp.md"><img src="https://img.shields.io/badge/MCP-stdio-8A2BE2.svg" alt="MCP"></a>
@@ -30,8 +30,9 @@
   字节 ByteSRC、百度 BSRC、京东 JSRC、美团 MSRC、滴滴 DSRC、华为 SRC、360 SRC、
   网易 NSRC、OPPO OSRC、vivo vSRC，以及携程、B 站、小红书、拼多多、荣耀、大疆、
   理想、微众、富途、东方财富、贝壳、58、新浪、金山、用友；新增平台只需一个文件。
-- **207 个技能**：13 个内置中文技能 + 194 个 `awesome-offensive-security-skills`
-  中文逐句翻译（191 个 `SKILL.md` + 3 个共享参考），运行时从
+- **245 个技能**：13 个内置中文技能 + 194 个 `awesome-offensive-security-skills`
+  中文逐句翻译（191 个 `SKILL.md` + 3 个共享参考）+ 38 个
+  `offensive-claude` 中文逐句翻译；运行时从
   `lib/nezha_cyber_bounty_mcp/skills/**/*.md` 读取。
 - **FOFA + Censys 被动侦察**：只读 API 查询，API key 加密保存；不向目标发流量，
   查询前受授权范围守卫约束。
@@ -226,11 +227,11 @@ bundle exec rake test        # 99 个用例
 
 ```sh
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.3.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.4.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
-gem 打包 `lib/**`（含 207 个技能）、`exe/`、`extension/`、`doc/`、`assets/`、
+gem 打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`、`assets/`、
 `Makefile` 与 `THIRD_PARTY_NOTICES.md`。
 
 ---
@@ -397,7 +398,7 @@ printf '%s\n' \
 ### 工作流工具
 
 - `scope_set`：登记书面授权，后续测试/提交全部受它约束；
-- `pentest_plan`：强制读取 207 个技能目录，生成八阶段测试计划；
+- `pentest_plan`：强制读取 245 个技能目录，生成八阶段测试计划；
 - `goal_create` + `goal_loop`：自动目标与循环工程；
 - `report_draft` + `report_validate`：中文报告与七道门；
 - `submit_prepare` + `submit_confirm`：浏览器填表与用户确认提交；
@@ -405,12 +406,12 @@ printf '%s\n' \
 
 ### MCP Resources
 
-共 213 个 Resource（6 个静态 + 207 个技能文档），按类别：
+共 251 个 Resource（6 个静态 + 245 个技能文档），按类别：
 
 | URI | 内容 |
 | :--- | :--- |
 | `nezha://skills` | 技能索引 JSON |
-| `nezha://skills/{id}` | 技能 Markdown 正文（207 个） |
+| `nezha://skills/{id}` | 技能 Markdown 正文（245 个） |
 | `nezha://platforms` | 33 家平台元数据 |
 | `nezha://scope` | 授权范围摘要 |
 | `nezha://reports` / `{id}` | 报告摘要 / Markdown 全文 |
@@ -468,7 +469,7 @@ ruby exe/nezha-cyber-bounty-mcp doctor
   运行目录可写      正常  ~/.nezha-cyber-bounty-mcp
   保险库可读        正常  密钥文件
   授权范围          异常  未登记（先 scope_set）
-  技能库            正常  207 个
+  技能库            正常  245 个
   平台适配器        正常  33 家
   工具注册表        正常  44 个
   浏览器扩展        正常  extension/manifest.json
@@ -619,7 +620,7 @@ bounty_auto(
   "auto_completed": [
     { "id": "s1", "title": "登记书面授权范围", "evidence": "授权有效：example.com" },
     { "id": "s2", "title": "手动登录并同步登录态", "evidence": "已导入 butian 登录态" },
-    { "id": "s3", "title": "读取技能库并生成测试计划", "evidence": "已读取 207 个技能" }
+    { "id": "s3", "title": "读取技能库并生成测试计划", "evidence": "已读取 245 个技能" }
   ],
   "next_action": {
     "tool": "skill_read",
@@ -672,9 +673,10 @@ bounty_auto(
 `info-disclosure`、`csrf`、`business-logic`、`unauthorized-access`、
 `report-writing`。
 
-### 194 个上游中文翻译
+### 232 个上游中文翻译
 
-来自 [`awesome-offensive-security-skills`](https://github.com/akashrpatil/awesome-offensive-security-skills)：
+来自 [`awesome-offensive-security-skills`](https://github.com/akashrpatil/awesome-offensive-security-skills)
+与 [`offensive-claude`](https://github.com/hypnguyen1209/offensive-claude)：
 
 | 类别 | 数量 |
 | --- | --- |
@@ -685,12 +687,13 @@ bounty_auto(
 | incident-response | 10 |
 | _shared | 3 |
 | 报告写作/漏洞利用/取证/恶意分析/OSINT/Shodan | 6 |
-| **合计** | **194** |
+| offensive-claude | 38 |
+| **合计** | **232** |
 
 - 逐句翻译，不总结、不省略；
 - 代码、命令、Payload、URL、CVE、工具名保持原文；
 - 每文件保留 `source/license/author` 与文末声明；
-- 194/194 结构 QA 通过；
+- awesome 194/194、offensive-claude 38/38 结构 QA 通过；
 - 许可与修改说明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   与 [`doc/third-party.md`](doc/third-party.md)。
 
@@ -901,7 +904,7 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 默认 **最大 verbosity（trace）**，输出到 stderr：
 
 ```text
-23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.3.0 传输=stdio 平台=33 技能=207 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.4.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -1023,7 +1026,7 @@ ruby -Ilib -Itest -e 'Dir["test/test_*.rb"].sort.each { |f| require File.expand_
 - 目标引擎/循环/阻塞；
 - CLI 帮助/doctor/version/目标命令。
 
-当前：**99 runs / 1437 assertions / 0 failures**。
+当前：**99 runs / 1551 assertions / 0 failures**。
 
 ---
 
@@ -1070,8 +1073,8 @@ GitBook 结构见 [`doc/`](doc/)：
 **数据会上传吗？**
 不会。除 127.0.0.1 桥接外无外联。
 
-**为什么有 207 个技能？**
-13 内置 + 194 上游翻译；翻译保留来源与许可证，194/194 结构 QA 通过。
+**为什么有 245 个技能？**
+13 内置 + 232 上游翻译；翻译保留来源与许可证，194/194 结构 QA 通过。
 
 **支持 Claude/OpenCode/其它客户端吗？**
 支持所有 MCP stdio 客户端；浏览器自动化 MCP 可直接消费 `browser_payload`。

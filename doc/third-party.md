@@ -2,8 +2,10 @@
 
 ## 来源
 
-`lib/nezha_cyber_bounty_mcp/skills/awesome/` 下的 194 个 Markdown 文件是
-以下上游项目的中文逐句翻译：
+`lib/nezha_cyber_bounty_mcp/skills/awesome/` 下的 232 个 Markdown 文件是
+以下两个上游项目的中文逐句翻译。
+
+### awesome-offensive-security-skills
 
 - 仓库：<https://github.com/akashrpatil/awesome-offensive-security-skills>
 - 路径：`skills/`
@@ -12,6 +14,16 @@
   Apache-2.0，译文保留该声明。
 - 作者：以每个文件 front matter 的 `author` 为准；未署名文件标注
   “未署名（上游仓库）”。
+
+### offensive-claude
+
+- 仓库：<https://github.com/hypnguyen1209/offensive-claude>
+- 路径：`skills/*/SKILL.md`
+- 提交：`7baa2fdea777f638a63b8a7071ef973881bdbfcc`（2026-10-22）
+- 许可证：MIT
+- 作者：hypnguyen1209（Nguyen Van Hiep）
+- 仅导入 38 个 `SKILL.md`；上游 `references/` 与 `scripts/` 未导入，
+  每篇文末保留 source 链接。
 
 完整声明见仓库根目录的 `THIRD_PARTY_NOTICES.md`。
 
@@ -44,18 +56,20 @@
 | malware-analysis | 1 |
 | osint | 1 |
 | reconnaissance（Shodan） | 1 |
-| **合计** | **194** |
+| offensive-claude | 38 |
+| **合计** | **232** |
 
 ## 质量记录
 
-- 194/194 文件存在；
+- awesome 194/194、offensive-claude 38/38 文件存在；
 - 标题数、代码围栏数、表格行、链接数与英文源一致；
 - front matter 必填字段完整；
 - 文末 footer 完整；
 - 无新增占位/省略；
 - 上游本身的 TODO/截断不视为翻译缺陷。
 
-结构化 QA 脚本在导入时运行；结果：`checked=194/194 problems=0`。
+结构化 QA 脚本在导入时运行；结果：
+`awesome checked=194/194 problems=0`、`offensive-claude checked=38/38 problems=0`。
 
 ## 安全边界
 

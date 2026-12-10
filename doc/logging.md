@@ -5,7 +5,7 @@
 MCP 日志默认 `trace`（最大），输出到 **stderr**：
 
 ```text
-23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.3.0 传输=stdio 平台=33 技能=207 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.4.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
