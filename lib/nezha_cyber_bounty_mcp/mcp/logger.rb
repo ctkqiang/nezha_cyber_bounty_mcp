@@ -99,23 +99,11 @@ module NezhaCyberBountyMcp
         write_line(:notify, "方法=#{method}")
       end
 
-      # 打印可复制的 MCP 客户端配置。JSON 行不加日志前缀，方便直接复制。
+      # 打印可复制的 MCP 客户端配置。单行 JSON，沿用日志前缀。
       # 配置块不受日志级别过滤影响；用 NEZHA_PRINT_CONFIG=0 关闭。
       def configuration(title:, json:)
-        write_line(:config, "#{title}（复制 BEGIN/END 之间的 JSON）", force: true)
-        @mutex.synchronize do
-          begin
-            @io.puts("----- BEGIN NEZHA MCP CONFIG -----")
-            @io.puts(json)
-            @io.puts("----- END NEZHA MCP CONFIG -----")
-            @io.flush if @io.respond_to?(:flush)
-          rescue IOError, SystemCallError
-            nil
-          end
-          append_plain("----- BEGIN NEZHA MCP CONFIG -----")
-          json.each_line { |line| append_plain(line.chomp) }
-          append_plain("----- END NEZHA MCP CONFIG -----")
-        end
+        one_line = json.to_s.gsub(/[\r\n]+/, " ").strip
+        write_line(:config, "#{title} #{one_line}", force: true)
       end
 
       def trace(message)

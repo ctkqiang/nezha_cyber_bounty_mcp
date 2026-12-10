@@ -66,6 +66,15 @@ module NezhaCyberBountyMcp
         JSON.pretty_generate(opencode_config)
       end
 
+      # 单行 JSON，适合日志与剪贴板。
+      def claude_one_line
+        JSON.generate(claude_config)
+      end
+
+      def opencode_one_line
+        JSON.generate(opencode_config)
+      end
+
       def to_h
         {
           "command" => command,

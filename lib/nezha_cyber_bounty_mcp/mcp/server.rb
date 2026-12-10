@@ -195,17 +195,31 @@ module NezhaCyberBountyMcp
       private
 
       def print_client_config
+        client = ClientConfig.new(config: @app.config, log_level: @logger.level)
+        copy_client_config(client)
         return if %w[0 false no off].include?(ENV.fetch("NEZHA_PRINT_CONFIG", "1").to_s.downcase)
 
-        client = ClientConfig.new(config: @app.config, log_level: @logger.level)
         @logger.configuration(
-          title: "MCP 客户端配置（Claude Desktop / Cursor / Gemini / VS Code）",
-          json: client.claude_json
+          title: "客户端配置（Claude Desktop / Cursor / Gemini / VS Code）",
+          json: client.claude_one_line
         )
         @logger.configuration(
           title: "OpenCode 配置（mcp 字段）",
-          json: client.opencode_json
+          json: client.opencode_one_line
         )
+      end
+
+      def copy_client_config(client)
+        target = ENV.fetch("NEZHA_COPY_CONFIG", "claude").to_s.downcase
+        return if %w[0 false no off none].include?(target)
+
+        json = target == "opencode" ? client.opencode_one_line : client.claude_one_line
+        label = target == "opencode" ? "OpenCode" : "Claude Desktop"
+        if Clipboard.copy(json)
+          @logger.configuration(title: "已复制 #{label} 配置到剪贴板", json: json)
+        else
+          @logger.trace("剪贴板不可用，未自动复制 #{label} 配置")
+        end
       end
 
       def initialize_result(params)

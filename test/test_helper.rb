@@ -16,8 +16,10 @@ module TestHelpers
     Dir.mktmpdir("nezha-test") do |dir|
       previous_port = ENV["NEZHA_BRIDGE_PORT"]
       previous_passphrase = ENV["NEZHA_VAULT_PASSPHRASE"]
+      previous_copy = ENV["NEZHA_COPY_CONFIG"]
       ENV["NEZHA_BRIDGE_PORT"] = port.to_s
       ENV.delete("NEZHA_VAULT_PASSPHRASE")
+      ENV["NEZHA_COPY_CONFIG"] = "off"
       config = NezhaCyberBountyMcp::Config.new(home: dir)
       app = NezhaCyberBountyMcp::App.new(config: config)
       yield app, dir
@@ -25,6 +27,7 @@ module TestHelpers
       app&.bridge&.stop
       ENV["NEZHA_BRIDGE_PORT"] = previous_port
       ENV["NEZHA_VAULT_PASSPHRASE"] = previous_passphrase if previous_passphrase
+      ENV["NEZHA_COPY_CONFIG"] = previous_copy
     end
   end
 

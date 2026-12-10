@@ -26,16 +26,16 @@ class TestClientConfig < Minitest::Test
     end
   end
 
-  def test_logger_configuration_has_copyable_markers
+  def test_logger_configuration_is_one_line
     io = StringIO.new
     logger = NezhaCyberBountyMcp::MCP::Logger.new(io: io, color: :never)
     logger.level = "error"
     logger.configuration(title: "MCP 客户端配置", json: "{\n  \"mcpServers\": {}\n}")
     output = io.string
-    assert_includes output, "BEGIN NEZHA MCP CONFIG"
+    assert_equal 1, output.lines.size
     assert_includes output, "\"mcpServers\""
-    assert_includes output, "END NEZHA MCP CONFIG"
     assert_includes output, "CONFIG"
+    refute_includes output, "BEGIN NEZHA MCP CONFIG"
   end
 
   def test_start_prints_client_config_to_stderr
@@ -58,10 +58,11 @@ class TestClientConfig < Minitest::Test
       server.start
 
       log = error.string
-      assert_includes log, "BEGIN NEZHA MCP CONFIG"
+      assert_includes log, "CONFIG"
       assert_includes log, "mcpServers"
       assert_includes log, app.config.exe_path
       assert_includes log, "OpenCode 配置"
+      refute_includes log, "BEGIN NEZHA MCP CONFIG"
       output.string.each_line { |line| assert JSON.parse(line).key?("jsonrpc") }
     end
   end
@@ -76,9 +77,25 @@ class TestClientConfig < Minitest::Test
       error = StringIO.new
       server = NezhaCyberBountyMcp::MCP::Server.new(app: app, input: input, output: StringIO.new, error: error)
       server.start
-      refute_includes error.string, "BEGIN NEZHA MCP CONFIG"
+      refute_includes error.string, "CONFIG"
     end
   ensure
     ENV["NEZHA_PRINT_CONFIG"] = previous
+  end
+
+  def test_clipboard_copy_with_writer
+    writer = StringIO.new
+    assert NezhaCyberBountyMcp::MCP::Clipboard.copy("one-line-json", writer: writer)
+    assert_equal "one-line-json", writer.string
+  end
+
+  def test_one_line_configs_are_valid_json
+    with_app do |app, _dir|
+      client = NezhaCyberBountyMcp::MCP::ClientConfig.new(config: app.config, log_level: "trace")
+      refute_includes client.claude_one_line, "\n"
+      refute_includes client.opencode_one_line, "\n"
+      assert JSON.parse(client.claude_one_line).key?("mcpServers")
+      assert JSON.parse(client.opencode_one_line).key?("mcp")
+    end
   end
 end
