@@ -34,7 +34,7 @@
     "prompts": { "listChanged": false },
     "logging": {}
   },
-  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.4.0" },
+  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.5.0" },
   "instructions": "..."
 }
 ```
@@ -106,6 +106,10 @@ JSON-RPC 错误码：
 
 降低 verbosity。日志只记录方法名、工具名、参数**键**、大小、耗时与错误，
 不会记录参数值、密码、Cookie 或 token。
+
+启动时默认在 stderr 打印两段可复制的 `CONFIG` JSON（Claude/Cursor/Gemini +
+OpenCode），JSON 行不带日志前缀；`NEZHA_PRINT_CONFIG=0` 可关闭。
+配置只包含运行路径、`NEZHA_HOME` 与日志级别，不含凭证。
 
 详见[日志与可观测性](logging.md)。
 

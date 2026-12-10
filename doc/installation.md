@@ -49,7 +49,7 @@ printf '%s\n' \
 
 ```bash
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.4.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.5.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -105,6 +105,9 @@ gem 会打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`�
 
 扩展在 `extension/`，安装步骤见[浏览器桥接与扩展](bridge.md)。
 
+> MCP 启动时会在 stderr 打印可直接复制的客户端配置块（含当前 Ruby/exe 路径、
+> `NEZHA_HOME` 与日志级别），可用 `NEZHA_PRINT_CONFIG=0` 关闭。
+
 ## 环境变量
 
 | 变量 | 默认 | 说明 |
@@ -116,6 +119,7 @@ gem 会打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`�
 | `NEZHA_VAULT_PASSPHRASE` | 未设置 | 设置后用 PBKDF2 派生保险库密钥 |
 | `NEZHA_LOG_LEVEL` | `trace` | `trace/debug/info/notice/warning/error` |
 | `NEZHA_LOG_COLOR` | `auto` | `auto/always/never`；`NO_COLOR=1` 亦可关闭 |
+| `NEZHA_PRINT_CONFIG` | `1` | 启动时打印可复制客户端配置；`0/false/no/off` 关闭 |
 | `NEZHA_COLOR` | `auto` | CLI 颜色策略 |
 | `NO_COLOR` | 未设置 | 任意非空值关闭 CLI/MCP 颜色 |
 
@@ -144,7 +148,7 @@ bundle install
 bundle exec rake test
 ```
 
-运行时数据兼容 1.0.0 → 1.4.0；新增的 `goals.json` 会自动创建。升级前建议备份
+运行时数据兼容 1.0.0 → 1.5.0；新增的 `goals.json` 会自动创建。升级前建议备份
 `~/.nezha-cyber-bounty-mcp/`。
 
 ## 卸载

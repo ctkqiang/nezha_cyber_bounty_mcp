@@ -5,13 +5,42 @@
 MCP 日志默认 `trace`（最大），输出到 **stderr**：
 
 ```text
-23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.4.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.5.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
 23:03:22.360 pid:37341 [opencode      ] TOOL     id=2 工具=report_validate 结果=成功 参数键=[arguments.report_id] (2.3 KB) [1.2ms]
 23:03:22.360 pid:37341 [opencode      ] STOP     原因=eof 运行时长=0.0s 请求=1 工具调用=1 通知=1 错误=0
 ```
+
+## 启动时客户端配置
+
+MCP 启动时默认在 stderr 打印两段可复制配置，位于：
+
+```text
+----- BEGIN NEZHA MCP CONFIG -----
+{
+  "mcpServers": {
+    "nezha-cyber-bounty": {
+      "command": "/opt/homebrew/opt/ruby/bin/ruby",
+      "args": ["/path/exe/nezha-cyber-bounty-mcp", "mcp"],
+      "env": {
+        "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp",
+        "NEZHA_LOG_LEVEL": "trace"
+      }
+    }
+  }
+}
+----- END NEZHA MCP CONFIG -----
+```
+
+第二段是 OpenCode 的 `mcp` 字段格式。JSON 行不带时间戳/pid，直接复制
+BEGIN/END 之间的内容即可。
+
+- 只包含 Ruby/exe 路径、`NEZHA_HOME`、日志级别，不含密码/Cookie/API key；
+- 配置块同时写入 `mcp.log` 明文；
+- 关闭：`NEZHA_PRINT_CONFIG=0`；
+- 配置块只走 stderr，stdout 仍只有 JSON-RPC。
 
 ## 字段
 
