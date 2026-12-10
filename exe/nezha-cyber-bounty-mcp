@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
+require "nezha_cyber_bounty_mcp"
+
+if ARGV.include?("--version") || ARGV.include?("-v")
+  puts NezhaCyberBountyMcp::VERSION
+  exit 0
+end
+
+NezhaCyberBountyMcp::MCP::Server.new.start
