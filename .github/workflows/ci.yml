@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.2", "3.3", "3.4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: 运行测试
+        run: bundle exec rake test
+      - name: 验证 MCP 启动与资源
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | NEZHA_HOME="$RUNNER_TEMP/nezha-home" NEZHA_LOG_COLOR=never ruby exe/nezha-cyber-bounty-mcp mcp > "$RUNNER_TEMP/mcp.out"
+          ruby -rjson -e 'File.readlines(ARGV[0]).each { |line| JSON.parse(line) }' "$RUNNER_TEMP/mcp.out"
+      - name: 文档链接检查
+        run: ruby -e 'require "pathname"; root = Pathname("doc"); summary = root.join("SUMMARY.md"); missing = []; summary.read.scan(/\]\(([^)]+\.md)\)/).flatten.each { |link| next if link.start_with?("http"); missing << link unless root.join(link).exist? }; abort "missing: #{missing.join(", ")}" unless missing.empty?'
