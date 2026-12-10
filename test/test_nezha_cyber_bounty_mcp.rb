@@ -20,9 +20,10 @@ class TestNezhaCyberBountyMcp < Minitest::Test
   def test_platform_registry_covers_requested_platforms
     with_app do |_app, _dir|
       names = NezhaCyberBountyMcp::Platforms::Registry.names.map(&:to_s)
-      %w[butian cnvd tencent xiaomi kuaishou].each do |platform|
+      %w[butian cnvd tencent xiaomi kuaishou ctrip bilibili xiaohongshu pinduoduo honor dji lixiang webank futunn eastmoney beike 58 sina wps yonyou].each do |platform|
         assert_includes names, platform
       end
+      assert_operator NezhaCyberBountyMcp::Platforms::Registry.size, :>=, 33
       assert_includes NezhaCyberBountyMcp::Platforms::Registry.all.map(&:kind), :src
     end
   end
