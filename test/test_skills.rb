@@ -46,4 +46,45 @@ class TestSkills < Minitest::Test
       assert_includes ids, "sqli"
     end
   end
+
+  def test_loads_nested_imported_skills_with_unique_ids_and_attribution
+    Dir.mktmpdir do |dir|
+      nested = File.join(dir, "awesome", "bug-hunting", "xss-test.md")
+      FileUtils.mkdir_p(File.dirname(nested))
+      File.write(nested, <<~MARKDOWN)
+        ---
+        name: xss-test
+        title: XSS 测试
+        description: 用于验证嵌套技能加载的描述
+        platforms: [all]
+        severity_hint: 按实际影响评估
+        tags: [xss, test]
+        source: https://example.com/SKILL.md
+        license: Apache-2.0
+        author: Test Author
+        ---
+
+        # XSS 测试
+
+        正文内容。
+      MARKDOWN
+
+      loader = NezhaCyberBountyMcp::Skills::Loader.new(dir: dir)
+      skill = loader.find("awesome/bug-hunting/xss-test")
+      refute_nil skill
+      assert_equal "awesome/bug-hunting/xss-test", skill["id"]
+      assert_equal "用于验证嵌套技能加载的描述", skill["meta"]["description"]
+      assert_equal "Apache-2.0", skill["meta"]["license"]
+      assert_equal "Test Author", skill["meta"]["author"]
+      assert_equal "https://example.com/SKILL.md", skill["meta"]["source"]
+    end
+  end
+
+  def test_playbook_sources_can_limit_imported_matches
+    with_app do |app, _dir|
+      sources = app.skills.playbook_sources(%w[sqli xss idor], limit: 2)
+      assert_operator sources.size, :<=, 3 # general + 至多 2 个匹配
+      assert_equal "general", sources.first["id"]
+    end
+  end
 end
