@@ -4,6 +4,29 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.3.0] - 2026-12-10
+
+### 新增
+
+- 安全框架层：MITRE ATT&CK、STRIDE、PASTA、OWASP Top 10 2021、
+  NIST CSF 2.0 与 NIST SP 800-115 映射。
+- 工具：`framework_map`（漏洞类型映射/目录）、`threat_model`
+  （中文威胁建模）、`report_enrich`（为已有报告补充框架）。
+- 报告自动映射：`report_draft` 根据 `vuln_class` 写入 frameworks，
+  `report_preview` 渲染“安全框架映射”章节。
+- 新增 GitBook 文档 `doc/frameworks.md`。
+
+### 变更
+
+- 工具 41 → 44；测试 92 → 99；版本 1.2.0 → 1.3.0。
+- README 增加安全框架章节与工具表。
+
+### 质量
+
+- 99 runs / 1437 assertions / 0 failures；
+- 框架映射覆盖 22 类漏洞（含别名）；
+- FOFA/Censys 测试仍使用 FakeHttp，不发真实请求。
+
 ## [1.2.0] - 2026-12-10
 
 ### 新增
