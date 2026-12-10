@@ -1,0 +1,16 @@
+{
+  "title": "哪吒赏金 MCP 文档",
+  "description": "补天、CNVD 与 14 家企业 SRC 的授权测试、自动目标、报告与提交工作台",
+  "author": "哪吒网络安全的钟智强",
+  "language": "zh-hans",
+  "gitbook": "3.2.3",
+  "structure": {
+    "readme": "README.md",
+    "summary": "SUMMARY.md"
+  },
+  "links": {
+    "sharing": {
+      "github": "https://github.com/ctkqiang/nezha_cyber_bounty_mcp"
+    }
+  }
+}

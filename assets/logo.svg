@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="哪吒赏金 MCP">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#1c2638"/>
+    </linearGradient>
+    <linearGradient id="spear" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7f1d1d"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="208" height="208" rx="34" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <path d="M42 178 L178 42" stroke="url(#spear)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M166 34 L186 34 L186 54 Z" fill="#ef4444"/>
+  <circle cx="42" cy="178" r="7" fill="#f8fafc"/>
+  <text x="110" y="102" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="42" font-weight="700" fill="#f8fafc">哪吒</text>
+  <text x="110" y="132" text-anchor="middle" font-family="'SFMono-Regular',Menlo,monospace" font-size="12" letter-spacing="3" fill="#94a3b8">NEZHA BOUNTY</text>
+  <text x="110" y="158" text-anchor="middle" font-family="'SFMono-Regular',Menlo,monospace" font-size="10" letter-spacing="2" fill="#ef4444">MCP · CHINA SRC</text>
+</svg>
