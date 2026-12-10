@@ -14,6 +14,8 @@ class TestTools < Minitest::Test
     dedupe_check cvss_calc submit_prepare submit_confirm submit_status
     goal_create goal_list goal_status goal_next goal_advance goal_loop
     goal_complete goal_block
+    fofa_search censys_search recon_auth_set recon_auth_status recon_auth_clear
+    bounty_auto
   ].freeze
 
   def call(app, name, arguments = {})
@@ -72,7 +74,7 @@ class TestTools < Minitest::Test
   def test_platform_and_guard_tools
     with_app do |app, _dir|
       _, list = call(app, "platform_list")
-      assert_operator list["count"], :>=, 16
+      assert_operator list["count"], :>=, 33
 
       _, info = call(app, "platform_info", { "platform" => "butian" })
       assert_equal "补天漏洞响应平台", info["display_name"]

@@ -175,7 +175,7 @@ class TestMcpServer < Minitest::Test
       server = server_for(app)
       list = server.handle_message({ "jsonrpc" => "2.0", "id" => 8, "method" => "prompts/list" })
       names = list["result"]["prompts"].map { |prompt| prompt["name"] }
-      assert_equal %w[pre_submit_check plan_pentest draft_report engineering_loop], names
+      assert_equal %w[pre_submit_check plan_pentest draft_report engineering_loop auto_bounty], names
 
       get = server.handle_message({
                                     "jsonrpc" => "2.0",

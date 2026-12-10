@@ -44,6 +44,18 @@ module NezhaCyberBountyMcp
             "arguments" => [
               { "name" => "goal_id", "description" => "目标编号（可留空先创建目标）", "required" => false }
             ]
+          },
+          {
+            "name" => "auto_bounty",
+            "title" => "一键中文自动赏金",
+            "description" => "创建或恢复目标并自动推进所有可判定步骤；返回中文状态、进度与下一步动作，直到完成或人工门。",
+            "arguments" => [
+              { "name" => "objective", "description" => "高层目标（创建新目标时必填）", "required" => false },
+              { "name" => "goal_id", "description" => "已有目标编号", "required" => false },
+              { "name" => "platform", "description" => "平台标识", "required" => false },
+              { "name" => "asset", "description" => "资产/业务", "required" => false },
+              { "name" => "target_url", "description" => "目标 URL", "required" => false }
+            ]
           }
         ]
       end
@@ -55,6 +67,7 @@ module NezhaCyberBountyMcp
         when "plan_pentest" then plan_pentest(args)
         when "draft_report" then draft_report(args)
         when "engineering_loop" then engineering_loop(args)
+        when "auto_bounty" then auto_bounty(args)
         else
           raise ToolError, "未知提示词：#{name}。可用：#{list.map { |item| item['name'] }.join('、')}"
         end
@@ -191,6 +204,57 @@ module NezhaCyberBountyMcp
             现在开始第 1 步。
           TEXT
           "循环工程：#{goal_id}"
+        )
+      end
+
+      def auto_bounty(args)
+        goal_id = args["goal_id"].to_s.strip
+        if goal_id.empty? && args["objective"].to_s.strip.empty?
+          return message(
+            <<~TEXT,
+              请提供 objective 或 goal_id。示例：
+
+              bounty_auto(
+                objective="对 example.com 完成授权测试并提交补天",
+                platform="butian",
+                asset="example.com",
+                target_url="https://example.com",
+                mode="bounty"
+              )
+
+              或恢复已有目标：
+
+              bounty_auto(goal_id="G-20261210-AB12CD")
+            TEXT
+            "自动赏金：等待目标"
+          )
+        end
+
+        message(
+          <<~TEXT,
+            请调用 bounty_auto 开始/继续中文自动赏金。
+
+            参数：
+            - objective：#{args['objective'].to_s.empty? ? '（使用已有 goal_id）' : args['objective']}
+            - goal_id：#{goal_id.empty? ? '（自动创建）' : goal_id}
+            - platform：#{args['platform']}
+            - asset：#{args['asset']}
+            - target_url：#{args['target_url']}
+
+            执行协议：
+            1. 调用 bounty_auto（创建时传 objective/platform/asset/target_url；恢复时传 goal_id）；
+            2. 若 status=waiting，执行 next_action.tool；
+            3. 再用 bounty_auto(goal_id=...) 继续，或 goal_complete 记录证据；
+            4. 直到 done=true；
+            5. 遇到「确认提交」必须让用户原样确认，不得自动提交。
+
+            红线：
+            - 仅限书面授权范围；
+            - BAN=DDoS；
+            - 不自动登录、不绕过验证码；
+            - 不自动提交，除非用户确认 + 扩展开关。
+          TEXT
+          "自动赏金：#{goal_id.empty? ? '新建目标' : goal_id}"
         )
       end
     end

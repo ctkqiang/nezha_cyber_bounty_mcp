@@ -96,4 +96,18 @@ class TestCli < Minitest::Test
       assert_includes goals, goal_id
     end
   end
+
+  def test_auto_command_blocks_without_scope
+    with_cli_home do
+      output = capture do
+        NezhaCyberBountyMcp::CLI.run(
+          ["auto", "对 example.com 做授权测试", "--platform", "butian",
+           "--asset", "example.com", "--target", "https://example.com"]
+        )
+      end
+      assert_includes output, "自动赏金"
+      assert_includes output, "blocked"
+      assert_includes output, "scope_set"
+    end
+  end
 end

@@ -19,6 +19,7 @@ module NezhaCyberBountyMcp
       ["goal-next [id]", "只读查看下一步动作"],
       ["goal-advance [id]", "自动推进可判定步骤"],
       ["goal-loop [id]", "循环推进直到完成/人工门"],
+      ["auto", "一键中文自动赏金（创建/恢复目标并循环推进）"],
       ["version", "版本、Ruby、运行目录与规模统计"],
       ["help [命令]", "帮助总览或单命令说明"]
     ].freeze
@@ -44,6 +45,7 @@ module NezhaCyberBountyMcp
       when "goal-next" then goal_next(args.first)
       when "goal-advance" then goal_advance(args.first)
       when "goal-loop" then goal_loop(args)
+      when "auto" then auto(args)
       else
         UI.failure("未知命令：#{command}")
         UI.info("运行 `nezha-cyber-bounty-mcp help` 查看全部命令。")
@@ -144,7 +146,7 @@ module NezhaCyberBountyMcp
     end
 
     def version
-      UI.section("nezha-cyber-bounty-mcp", "中国平台赏金 MCP")
+      UI.section("nezha-cyber-bounty-mcp", "哪吒网络安全渗透MCP")
       UI.kv("版本", NezhaCyberBountyMcp::VERSION)
       UI.kv("Ruby", RUBY_VERSION)
       UI.kv("平台", RUBY_PLATFORM)
@@ -196,8 +198,8 @@ module NezhaCyberBountyMcp
       skills_count = app.skills.index.size
       checks << check("技能库", skills_count.positive?, "#{skills_count} 个（#{app.config.skills_dir}）", critical: false)
 
-      checks << check("平台适配器", Platforms::Registry.size >= 16, "#{Platforms::Registry.size} 家", critical: false)
-      checks << check("工具注册表", app.tools.names.size >= 34, "#{app.tools.names.size} 个", critical: false)
+      checks << check("平台适配器", Platforms::Registry.size >= 33, "#{Platforms::Registry.size} 家", critical: false)
+      checks << check("工具注册表", app.tools.names.size >= 41, "#{app.tools.names.size} 个", critical: false)
 
       extension = File.expand_path("../../extension/manifest.json", __dir__)
       checks << check("浏览器扩展", File.exist?(extension), extension, critical: false)
@@ -411,6 +413,38 @@ module NezhaCyberBountyMcp
       else
         UI.success("没有待执行步骤。")
       end
+    end
+
+    def auto(args)
+      goal_id = args.find { |arg| arg.match?(/\AG-\d{8}-[A-F0-9]{6}\z/) }
+      options = parse_flags(args)
+      objective = args.find { |arg| !arg.start_with?("--") && !arg.match?(/\AG-\d{8}-[A-F0-9]{6}\z/) && !GOAL_FLAGS.include?(args[args.index(arg) - 1]) }
+
+      payload = {
+        "platform" => options["platform"],
+        "asset" => options["asset"],
+        "target_url" => options["target"],
+        "mode" => options["mode"] || "bounty",
+        "max_iterations" => (options["iterations"] || 8).to_i
+      }
+      if goal_id
+        payload["goal_id"] = goal_id
+      else
+        raise ToolError, "用法：auto \"目标\" --platform butian --asset example.com --target https://example.com（或 auto G-... 继续）" if objective.to_s.empty?
+
+        payload["objective"] = objective
+      end
+
+      result = app.tools.call("bounty_auto", payload)
+      body = JSON.parse(result["content"].first["text"])
+      UI.section("自动赏金", body["goal_id"] || "未创建")
+      UI.kv("状态", body["status"])
+      UI.kv("进度", UI.progress_bar(body.dig("progress", "percent") || 0))
+      Array(body["auto_completed"]).each { |step| UI.success("#{step['title']}  #{step['evidence']}") }
+      UI.info(body["message"]) if body["message"]
+      print_action(body["next_action"]) if body["next_action"]
+      UI.info(body["resume"]) if body["resume"]
+      0
     end
 
     def print_action(action)

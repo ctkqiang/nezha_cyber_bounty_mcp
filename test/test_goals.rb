@@ -114,4 +114,37 @@ class TestGoals < Minitest::Test
       refute blocked["done"]
     end
   end
+
+  def test_bounty_auto_blocks_without_scope
+    with_app do |app, _dir|
+      result = app.tools.call("bounty_auto", { "objective" => "对 example.com 做授权测试", "asset" => "example.com" })
+      body = JSON.parse(result["content"].first["text"])
+      assert_equal "blocked", body["status"]
+      assert_equal "scope_set", body["next_action"]["tool"]
+      assert_includes body["message"], "书面授权"
+    end
+  end
+
+  def test_bounty_auto_creates_and_resumes_goal
+    with_app do |app, _dir|
+      authorize_scope!(app)
+      result = app.tools.call("bounty_auto", {
+                                "objective" => "对 example.com 做授权侦察",
+                                "asset" => "example.com",
+                                "mode" => "recon"
+                              })
+      body = JSON.parse(result["content"].first["text"])
+      assert body["ok"]
+      refute_nil body["goal_id"]
+      assert_equal "waiting", body["status"]
+      assert_includes body["auto_completed"].map { |step| step["id"] }, "s1"
+      assert_includes body["auto_completed"].map { |step| step["id"] }, "s2"
+      assert_equal "skill_read", body["next_action"]["tool"]
+
+      resumed = app.tools.call("bounty_auto", { "goal_id" => body["goal_id"] })
+      resumed_body = JSON.parse(resumed["content"].first["text"])
+      assert_equal body["goal_id"], resumed_body["goal_id"]
+      assert_equal "waiting", resumed_body["status"]
+    end
+  end
 end
