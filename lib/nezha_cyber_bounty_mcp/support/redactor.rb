@@ -22,7 +22,11 @@ module NezhaCyberBountyMcp
         case value
         when Hash
           value.each_with_object({}) do |(key, item), result|
-            result[key] = key.to_s.match?(SECRET_KEY) ? mask(item) : redact(item)
+            result[key] = if key.to_s.match?(SECRET_KEY)
+                            "[REDACTED]"
+                          else
+                            redact(item)
+                          end
           end
         when Array
           value.map { |item| redact(item) }

@@ -132,13 +132,40 @@ class TestLogger < Minitest::Test
                               "id" => 21,
                               "method" => "tools/call",
                               "params" => {
-                                "name" => "scope_check",
-                                "arguments" => { "target" => "https://secret.internal.example.com" }
+                                "name" => "auth_login",
+                                "arguments" => {
+                                  "platform" => "butian",
+                                  "username" => "13800000000",
+                                  "password" => "secret-password-value",
+                                  "store" => false
+                                }
                               }
                             })
       log = @log_io.string
-      assert_includes log, "参数键="
-      refute_includes log, "secret.internal.example.com"
+      assert_includes log, "请求体"
+      assert_includes log, "响应体"
+      assert_includes log, "[REDACTED]"
+      refute_includes log, "secret-password-value"
     end
+  end
+
+  def test_payload_logging_can_be_disabled
+    previous = ENV["NEZHA_LOG_PAYLOAD"]
+    ENV["NEZHA_LOG_PAYLOAD"] = "off"
+    with_app do |app, _dir|
+      server = server_for(app)
+      server.handle_message({
+                              "jsonrpc" => "2.0",
+                              "id" => 22,
+                              "method" => "tools/call",
+                              "params" => { "name" => "skills_list", "arguments" => {} }
+                            })
+      log = @log_io.string
+      refute_includes log, "请求体"
+      refute_includes log, "响应体"
+      assert_includes log, "TOOL"
+    end
+  ensure
+    ENV["NEZHA_LOG_PAYLOAD"] = previous
   end
 end

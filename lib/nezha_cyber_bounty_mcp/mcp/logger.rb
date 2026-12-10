@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 module NezhaCyberBountyMcp
   module MCP
     # 彩色结构化日志（输出到 stderr，绝不污染 stdout 的 JSON-RPC 协议流）。
@@ -81,12 +83,16 @@ module NezhaCyberBountyMcp
         write_line(:start, message)
       end
 
-      def init(client:, version:, protocol:, capabilities: [])
+      def init(client:, version:, protocol:, capabilities: [], parent_pid: nil, env_hints: [])
         attach_client(client)
         display = [client, version].compact.map(&:to_s).reject(&:empty?).join(" ")
         display = "stdio" if display.empty?
         caps = Array(capabilities)
-        write_line(:init, "客户端=\"#{display}\" 协议=#{protocol} 分帧=ndjson 能力=[#{caps.join(',')}]")
+        extras = []
+        extras << "父进程=#{parent_pid}" if parent_pid
+        extras << "环境提示=[#{Array(env_hints).join(',')}]" unless Array(env_hints).empty?
+        suffix = extras.empty? ? "" : " #{extras.join(' ')}"
+        write_line(:init, "客户端=\"#{display}\" 协议=#{protocol} 分帧=ndjson 能力=[#{caps.join(',')}]#{suffix}")
       end
 
       def notify(method:)
@@ -114,6 +120,20 @@ module NezhaCyberBountyMcp
 
       def trace(message)
         write_line(:trace, message)
+      end
+
+      # 完整请求体（已脱敏/截断），便于排查“谁调用了什么”。
+      def payload_request(id:, method:, payload:)
+        return unless payload_enabled?
+
+        write_line(:trace, "请求体 id=#{id.nil? ? '-' : id} 方法=#{method} 参数=#{payload_json(payload)}")
+      end
+
+      # 完整响应体（已脱敏/截断），便于排查“MCP 返回了什么”。
+      def payload_response(id:, method:, response:)
+        return unless payload_enabled?
+
+        write_line(:trace, "响应体 id=#{id.nil? ? '-' : id} 方法=#{method} 结果=#{payload_json(response)}")
       end
 
       def rpc(id:, method:, detail: nil, bytes: nil, latency_ms: nil, fields: [])
@@ -194,6 +214,19 @@ module NezhaCyberBountyMcp
         return [] unless debug? && !keys.empty?
 
         ["参数键=[#{keys.join(',')}]"]
+      end
+
+      def payload_enabled?
+        !%w[0 false no off summary].include?(ENV.fetch("NEZHA_LOG_PAYLOAD", "full").to_s.downcase)
+      end
+
+      def payload_json(value)
+        text = JSON.generate(Support::Redactor.redact(value))
+        max = ENV.fetch("NEZHA_LOG_PAYLOAD_MAX", "262144").to_i
+        max = 262_144 if max <= 0
+        text.bytesize > max ? "#{text[0, max]}…[truncated]" : text
+      rescue JSON::GeneratorError
+        "[unserializable payload]"
       end
 
       def append_plain(line)

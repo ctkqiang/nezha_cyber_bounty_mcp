@@ -31,6 +31,7 @@ module NezhaCyberBountyMcp
         @client_capabilities = []
         @stop_reason = "eof"
         @started_at = nil
+        @current_method = nil
       end
 
       def start
@@ -76,6 +77,7 @@ module NezhaCyberBountyMcp
       # 便于测试：处理一行 JSON 并返回响应 Hash（通知返回 nil）。
       def handle_line(line)
         started = monotonic
+        @current_method = nil
         handle_message(JSON.parse(line), started: started)
       rescue JSON::ParserError
         @stats[:rpcs] += 1
@@ -91,8 +93,10 @@ module NezhaCyberBountyMcp
         method = message["method"].to_s
         return nil if method.empty?
 
+        @current_method = method
         params = message["params"] || {}
         @logger.trace("收到请求 id=#{id.nil? ? '-' : id} 方法=#{method} 参数键=[#{argument_keys(params).join(',')}]")
+        @logger.payload_request(id: id, method: method, payload: params)
 
         case method
         when "initialize"
@@ -103,7 +107,9 @@ module NezhaCyberBountyMcp
             client: @client_name,
             version: @client_version,
             protocol: result["protocolVersion"],
-            capabilities: @client_capabilities
+            capabilities: @client_capabilities,
+            parent_pid: Process.ppid,
+            env_hints: client_environment_hints
           )
           result_response(id, result)
         when "notifications/initialized", "notifications/cancelled"
@@ -227,6 +233,10 @@ module NezhaCyberBountyMcp
         caps = params["capabilities"]
         @client_capabilities = caps.is_a?(Hash) ? caps.keys : []
         @logger.attach_client(@client_name)
+      end
+
+      def client_environment_hints
+        ENV.keys.grep(/\A(?:CLAUDE|OPENCODE|CURSOR|TRAE|QWEN|CODEX|VSCODE|GEMINI)/i).sort.first(12)
       end
 
       def instructions
@@ -381,11 +391,15 @@ module NezhaCyberBountyMcp
       end
 
       def result_response(id, result)
-        { "jsonrpc" => "2.0", "id" => id, "result" => result }
+        response = { "jsonrpc" => "2.0", "id" => id, "result" => result }
+        @logger.payload_response(id: id, method: @current_method, response: response)
+        response
       end
 
       def error_response(id, code, message)
-        { "jsonrpc" => "2.0", "id" => id, "error" => { "code" => code, "message" => message } }
+        response = { "jsonrpc" => "2.0", "id" => id, "error" => { "code" => code, "message" => message } }
+        @logger.payload_response(id: id, method: @current_method, response: response)
+        response
       end
 
       def write_message(message)
