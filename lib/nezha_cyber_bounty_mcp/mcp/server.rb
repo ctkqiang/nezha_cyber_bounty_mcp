@@ -46,6 +46,7 @@ module NezhaCyberBountyMcp
           bridge: @app.bridge.endpoint
         )
         @output.sync = true if @output.respond_to?(:sync=)
+        print_client_config
         @input.each_line do |line|
           line = line.strip
           next if line.empty?
@@ -186,6 +187,20 @@ module NezhaCyberBountyMcp
       end
 
       private
+
+      def print_client_config
+        return if %w[0 false no off].include?(ENV.fetch("NEZHA_PRINT_CONFIG", "1").to_s.downcase)
+
+        client = ClientConfig.new(config: @app.config, log_level: @logger.level)
+        @logger.configuration(
+          title: "MCP 客户端配置（Claude Desktop / Cursor / Gemini / VS Code）",
+          json: client.claude_json
+        )
+        @logger.configuration(
+          title: "OpenCode 配置（mcp 字段）",
+          json: client.opencode_json
+        )
+      end
 
       def initialize_result(params)
         requested = params["protocolVersion"].to_s

@@ -42,6 +42,11 @@ module NezhaCyberBountyMcp
     def exports_dir = path("exports")
     def log_path = path("mcp.log")
 
+    # MCP 客户端配置中使用的可执行文件绝对路径。
+    def exe_path
+      File.expand_path("../../exe/nezha-cyber-bounty-mcp", __dir__)
+    end
+
     def prepare_directories!
       FileUtils.mkdir_p(@home, mode: 0o700)
       FileUtils.mkdir_p(reports_dir, mode: 0o700)

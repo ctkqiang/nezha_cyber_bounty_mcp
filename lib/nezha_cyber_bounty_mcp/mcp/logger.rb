@@ -25,6 +25,7 @@ module NezhaCyberBountyMcp
         stop: ["STOP", :yellow, false],
         init: ["INIT", :cyan, true],
         notify: ["NOTIFY", :blue, false],
+        config: ["CONFIG", :cyan, true],
         request: ["RPC <-", :green, false],
         response: ["RPC ->", :cyan, false],
         error: ["RPC ERR", :red, true],
@@ -32,7 +33,7 @@ module NezhaCyberBountyMcp
       }.freeze
       SEVERITY = {
         trace: "trace", start: "info", stop: "info", init: "info",
-        notify: "debug", request: "debug", response: "debug",
+        notify: "debug", config: "info", request: "debug", response: "debug",
         tool: "debug", error: "error"
       }.freeze
       LOG_LEVELS = {
@@ -92,6 +93,25 @@ module NezhaCyberBountyMcp
         write_line(:notify, "方法=#{method}")
       end
 
+      # 打印可复制的 MCP 客户端配置。JSON 行不加日志前缀，方便直接复制。
+      # 配置块不受日志级别过滤影响；用 NEZHA_PRINT_CONFIG=0 关闭。
+      def configuration(title:, json:)
+        write_line(:config, "#{title}（复制 BEGIN/END 之间的 JSON）", force: true)
+        @mutex.synchronize do
+          begin
+            @io.puts("----- BEGIN NEZHA MCP CONFIG -----")
+            @io.puts(json)
+            @io.puts("----- END NEZHA MCP CONFIG -----")
+            @io.flush if @io.respond_to?(:flush)
+          rescue IOError, SystemCallError
+            nil
+          end
+          append_plain("----- BEGIN NEZHA MCP CONFIG -----")
+          json.each_line { |line| append_plain(line.chomp) }
+          append_plain("----- END NEZHA MCP CONFIG -----")
+        end
+      end
+
       def trace(message)
         write_line(:trace, message)
       end
@@ -141,9 +161,9 @@ module NezhaCyberBountyMcp
 
       private
 
-      def write_line(level, message)
+      def write_line(level, message, force: false)
         severity = SEVERITY.fetch(level, "debug")
-        return if LOG_LEVELS.fetch(severity, 0) < LOG_LEVELS.fetch(@level, 0)
+        return if !force && LOG_LEVELS.fetch(severity, 0) < LOG_LEVELS.fetch(@level, 0)
 
         tag, color, bold = LEVELS.fetch(level)
         time = Time.now.strftime("%H:%M:%S.%L")

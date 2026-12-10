@@ -54,6 +54,7 @@ require_relative "nezha_cyber_bounty_mcp/registry/tool_registry"
 
 require_relative "nezha_cyber_bounty_mcp/mcp/prompts"
 require_relative "nezha_cyber_bounty_mcp/mcp/logger"
+require_relative "nezha_cyber_bounty_mcp/mcp/client_config"
 require_relative "nezha_cyber_bounty_mcp/mcp/server"
 
 require_relative "nezha_cyber_bounty_mcp/app"
