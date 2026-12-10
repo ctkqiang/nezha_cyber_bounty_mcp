@@ -17,7 +17,7 @@ module NezhaCyberBountyMcp
     #   正文……
     class Loader
       FRONT_MATTER = /\A---\s*\n(.*?)\n---\s*\n(.*)\z/m
-      ALLOWED_META_KEYS = %w[name title platforms severity_hint tags].freeze
+      ALLOWED_META_KEYS = %w[name title platforms severity_hint tags description source license author].freeze
 
       attr_reader :dir
 
@@ -32,18 +32,22 @@ module NezhaCyberBountyMcp
             "id" => skill["id"],
             "name" => skill["meta"]["name"],
             "title" => skill["meta"]["title"],
+            "description" => skill["meta"]["description"],
             "platforms" => Array(skill["meta"]["platforms"]),
             "severity_hint" => skill["meta"]["severity_hint"],
-            "tags" => Array(skill["meta"]["tags"])
+            "tags" => Array(skill["meta"]["tags"]),
+            "source" => skill["meta"]["source"],
+            "license" => skill["meta"]["license"],
+            "author" => skill["meta"]["author"]
           }
         end.sort_by { |skill| skill["id"] }
       end
 
-      # 全部技能（含正文），按文件名排序。
+      # 全部技能（含正文），按文件路径排序；支持 skills/awesome/** 嵌套目录。
       def all
         return [] unless File.directory?(@dir)
 
-        Dir.glob(File.join(@dir, "*.md")).sort.filter_map { |path| parse_file(path) }
+        Dir.glob(File.join(@dir, "**", "*.md")).sort.filter_map { |path| parse_file(path) }
       end
 
       def find(id)
@@ -55,32 +59,45 @@ module NezhaCyberBountyMcp
         find(id) || raise(ToolError, "技能不存在：#{id}。可用技能：#{index.map { |skill| skill['id'] }.join('、')}")
       end
 
-      # 关键词搜索：标题、标签、正文均参与匹配。
+      # 关键词搜索：标题、描述、标签、正文均参与匹配。
       def search(query)
         keyword = query.to_s.strip.downcase
         return [] if keyword.empty?
 
         all.select do |skill|
-          haystack = [skill["id"], skill["meta"]["title"], skill["meta"]["tags"].to_s, skill["body"]].join("\n").downcase
+          haystack = [
+            skill["id"],
+            skill["meta"]["title"],
+            skill["meta"]["description"],
+            skill["meta"]["tags"].to_s,
+            skill["body"]
+          ].join("\n").downcase
           haystack.include?(keyword)
         end
       end
 
-      # 按漏洞类别挑选相关技能；没有匹配时回退到通用技能。
-      def related(classes, platform: nil)
+      # 按漏洞类别挑选相关技能；limit 用于避免导入大量外部技能后计划过长。
+      def related(classes, platform: nil, limit: nil)
         wanted = Array(classes).map { |item| item.to_s.strip.downcase }.reject(&:empty?)
         return [] if wanted.empty?
 
-        all.select do |skill|
+        matches = all.select do |skill|
           meta = skill["meta"]
-          haystack = [skill["id"], meta["name"], meta["title"], Array(meta["tags"]).join(" ")].join(" ").downcase
+          haystack = [
+            skill["id"],
+            meta["name"],
+            meta["title"],
+            meta["description"],
+            Array(meta["tags"]).join(" ")
+          ].join(" ").downcase
           wanted.any? { |item| haystack.include?(item) }
         end
+        limit ? matches.first(limit) : matches
       end
 
       # 生成 Pentest 计划所需的技能集合：命中类别 + 总则。
-      def playbook_sources(classes, platform: nil)
-        picked = related(classes, platform: platform)
+      def playbook_sources(classes, platform: nil, limit: 6)
+        picked = related(classes, platform: platform, limit: limit)
         general = find("general")
         ([general] + picked).compact.uniq { |skill| skill["id"] }
       end
@@ -95,13 +112,18 @@ module NezhaCyberBountyMcp
         meta = normalize_meta(YAML.safe_load(match[1], permitted_classes: [Symbol], aliases: false) || {})
         body = match[2].strip
         {
-          "id" => File.basename(path, ".md"),
+          "id" => relative_id(path),
           "path" => path,
           "meta" => meta,
           "body" => body
         }
       rescue Psych::SyntaxError => e
         raise ToolError, "技能文件 #{File.basename(path)} front matter 解析失败：#{e.message}"
+      end
+
+      def relative_id(path)
+        relative = path.delete_prefix("#{@dir}/").delete_suffix(".md")
+        relative.include?("/") ? relative : File.basename(path, ".md")
       end
 
       def normalize_meta(meta)

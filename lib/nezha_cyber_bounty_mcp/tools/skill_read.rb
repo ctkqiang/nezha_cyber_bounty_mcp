@@ -24,6 +24,9 @@ module NezhaCyberBountyMcp
           - 严重性参考：#{meta['severity_hint']}
           - 标签：#{Array(meta['tags']).join('、')}
           - 来源文件：#{skill['path']}
+          #{meta['source'] ? "- 原始来源：#{meta['source']}" : ''}
+          #{meta['license'] ? "- 许可证：#{meta['license']}" : ''}
+          #{meta['author'] ? "- 作者：#{meta['author']}" : ''}
 
           ---
 
