@@ -4,6 +4,30 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.5.0] - 2026-12-11
+
+### 新增
+
+- MCP 启动时在 stderr 打印**可复制**的客户端配置：
+  - Claude Desktop / Cursor / Gemini / VS Code（`mcpServers`）；
+  - OpenCode（`mcp` 字段）；
+  - 使用 `BEGIN NEZHA MCP CONFIG` / `END NEZHA MCP CONFIG` 标记，
+    JSON 行不带日志前缀，可直接复制；
+  - 内容包含当前 Ruby、exe 绝对路径、`NEZHA_HOME`、日志级别，不含凭证。
+- 新增 `NEZHA_PRINT_CONFIG` 环境变量（默认开启，`0/false/no/off` 关闭）。
+- 新增 `MCP::ClientConfig`，统一生成两种客户端配置。
+
+### 变更
+
+- 测试 99 → 103，断言 1551 → 1581；版本 1.4.0 → 1.5.0。
+- 日志级别新增 `CONFIG`（青色），配置块仍写入 `mcp.log` 明文。
+- 文档补充启动配置、环境变量与关闭方式。
+
+### 质量
+
+- 103 runs / 1581 assertions / 0 failures；
+- stdout 仍只输出 JSON-RPC；配置块只走 stderr。
+
 ## [1.4.0] - 2026-12-11
 
 ### 新增
