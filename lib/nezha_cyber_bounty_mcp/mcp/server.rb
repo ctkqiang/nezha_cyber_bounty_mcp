@@ -39,7 +39,11 @@ module NezhaCyberBountyMcp
           version: NezhaCyberBountyMcp::VERSION,
           platforms: Platforms::Registry.size,
           skills: @app.skills.index.size,
-          tools: @app.tools.names.size
+          tools: @app.tools.names.size,
+          home: @app.config.home,
+          skills_dir: @app.config.skills_dir,
+          vault_mode: ENV["NEZHA_VAULT_PASSPHRASE"].to_s.empty? ? "密钥文件" : "口令(PBKDF2)",
+          bridge: @app.bridge.endpoint
         )
         @output.sync = true if @output.respond_to?(:sync=)
         @input.each_line do |line|
@@ -87,6 +91,7 @@ module NezhaCyberBountyMcp
         return nil if method.empty?
 
         params = message["params"] || {}
+        @logger.trace("收到请求 id=#{id.nil? ? '-' : id} 方法=#{method} 参数键=[#{argument_keys(params).join(',')}]")
 
         case method
         when "initialize"
@@ -107,8 +112,10 @@ module NezhaCyberBountyMcp
         when "ping"
           rpc_response(id, method, started, detail: "心跳正常") { result_response(id, {}) }
         when "logging/setLevel"
-          rpc_response(id, method, started, detail: "级别=#{params['level'] || '默认'}") do
-            result_response(id, {})
+          requested = params["level"].to_s
+          @logger.level = requested unless requested.empty?
+          rpc_response(id, method, started, detail: "级别=#{@logger.level}") do
+            result_response(id, { "level" => @logger.level })
           end
         when "tools/list"
           tools = @app.tools.list
@@ -117,7 +124,8 @@ module NezhaCyberBountyMcp
           end
         when "tools/call"
           name = params["name"].to_s
-          result = @app.tools.call(params["name"], params["arguments"] || {})
+          arguments = params["arguments"] || {}
+          result = @app.tools.call(params["name"], arguments)
           @stats[:rpcs] += 1
           @stats[:tools] += 1
           @logger.tool(
@@ -125,7 +133,8 @@ module NezhaCyberBountyMcp
             tool: name,
             ok: !result["isError"],
             bytes: result_bytes(result),
-            latency_ms: elapsed_ms(started)
+            latency_ms: elapsed_ms(started),
+            fields: argument_keys(arguments)
           )
           result_response(id, result)
         when "resources/list"
@@ -142,9 +151,9 @@ module NezhaCyberBountyMcp
           uri = params["uri"].to_s
           text, mime = read_resource(uri)
           if text.nil?
-            fail_rpc(id, method, started, -32_602, "未知资源：#{uri}")
+            fail_rpc(id, method, started, -32_602, "未知资源：#{uri}", fields: argument_keys(params))
           else
-            rpc_response(id, method, started, detail: "资源=#{uri}") do
+            rpc_response(id, method, started, detail: "资源=#{uri}", fields: argument_keys(params)) do
               result_response(id, { "contents" => [{ "uri" => uri, "mimeType" => mime, "text" => text }] })
             end
           end
@@ -157,9 +166,11 @@ module NezhaCyberBountyMcp
           name = params["name"].to_s
           begin
             prompt = @prompts.get(name, params["arguments"] || {})
-            rpc_response(id, method, started, detail: "提示词=#{name}") { result_response(id, prompt) }
+            rpc_response(id, method, started, detail: "提示词=#{name}", fields: argument_keys(params)) do
+              result_response(id, prompt)
+            end
           rescue ToolError => e
-            fail_rpc(id, method, started, -32_602, e.message)
+            fail_rpc(id, method, started, -32_602, e.message, fields: argument_keys(params))
           end
         else
           if id.nil?
@@ -167,11 +178,11 @@ module NezhaCyberBountyMcp
             @logger.notify(method: "#{method}（未实现，已忽略）")
             nil
           else
-            fail_rpc(id, method, started, -32_601, "未知方法：#{method}")
+            fail_rpc(id, method, started, -32_601, "未知方法：#{method}", fields: argument_keys(params))
           end
         end
       rescue StandardError => e
-        fail_rpc(id, method, started, -32_603, "内部错误：#{e.class}: #{e.message}")
+        fail_rpc(id, method, started, -32_603, "内部错误：#{e.class}: #{e.message}", fields: argument_keys(params))
       end
 
       private
@@ -254,6 +265,12 @@ module NezhaCyberBountyMcp
             "mimeType" => "application/json"
           },
           {
+            "uri" => "nezha://goals",
+            "name" => "目标列表",
+            "description" => "自动设定目标与循环工程的持久化状态",
+            "mimeType" => "application/json"
+          },
+          {
             "uri" => "nezha://bridge",
             "name" => "浏览器桥接状态",
             "description" => "桥接服务与已推送命令状态",
@@ -275,6 +292,12 @@ module NezhaCyberBountyMcp
             "name" => "报告详情",
             "description" => "读取指定报告编号的 Markdown 全文（预留）",
             "mimeType" => "text/markdown"
+          },
+          {
+            "uriTemplate" => "nezha://goals/{id}",
+            "name" => "目标详情",
+            "description" => "读取指定目标编号的完整步骤、进度与下一步动作",
+            "mimeType" => "application/json"
           }
         ]
       end
@@ -297,12 +320,16 @@ module NezhaCyberBountyMcp
         when %r{\Anezha://reports/(.+)\z}
           report = @app.reports.load(Regexp.last_match(1))
           [Report::Rendering.render(report), "text/markdown"]
+        when "nezha://goals"
+          [JSON.pretty_generate(@app.goals.list), "application/json"]
+        when %r{\Anezha://goals/(.+)\z}
+          [JSON.pretty_generate(@app.goals.status(Regexp.last_match(1))), "application/json"]
         when "nezha://bridge"
           [JSON.pretty_generate(@app.bridge.snapshot), "application/json"]
         end
       end
 
-      def rpc_response(id, method, started, detail: nil)
+      def rpc_response(id, method, started, detail: nil, fields: [])
         response = yield
         @stats[:rpcs] += 1
         @logger.rpc(
@@ -310,16 +337,26 @@ module NezhaCyberBountyMcp
           method: method,
           detail: detail,
           bytes: result_bytes(response["result"]),
-          latency_ms: elapsed_ms(started)
+          latency_ms: elapsed_ms(started),
+          fields: fields
         )
         response
       end
 
-      def fail_rpc(id, method, started, code, message)
+      def fail_rpc(id, method, started, code, message, fields: [])
         @stats[:rpcs] += 1
         @stats[:errors] += 1
-        @logger.error(id: id, method: method, code: code, message: message, latency_ms: elapsed_ms(started))
+        @logger.error(id: id, method: method, code: code, message: message, latency_ms: elapsed_ms(started), fields: fields)
         id.nil? ? nil : error_response(id, code, message)
+      end
+
+      def argument_keys(params)
+        return [] unless params.is_a?(Hash)
+
+        keys = params.keys.map(&:to_s)
+        arguments = params["arguments"]
+        keys += arguments.keys.map { |key| "arguments.#{key}" } if arguments.is_a?(Hash)
+        keys
       end
 
       def result_bytes(result)

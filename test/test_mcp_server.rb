@@ -109,7 +109,8 @@ class TestMcpServer < Minitest::Test
       response = server.handle_message({ "jsonrpc" => "2.0", "id" => 12, "method" => "resources/templates/list" })
       templates = response["result"]["resourceTemplates"]
       assert_equal "nezha://skills/{id}", templates.first["uriTemplate"]
-      assert_equal "nezha://reports/{id}", templates.last["uriTemplate"]
+      assert_includes templates.map { |template| template["uriTemplate"] }, "nezha://reports/{id}"
+      assert_includes templates.map { |template| template["uriTemplate"] }, "nezha://goals/{id}"
 
       report = create_valid_report(app)
       read = server.handle_message({
@@ -174,7 +175,7 @@ class TestMcpServer < Minitest::Test
       server = server_for(app)
       list = server.handle_message({ "jsonrpc" => "2.0", "id" => 8, "method" => "prompts/list" })
       names = list["result"]["prompts"].map { |prompt| prompt["name"] }
-      assert_equal %w[pre_submit_check plan_pentest draft_report], names
+      assert_equal %w[pre_submit_check plan_pentest draft_report engineering_loop], names
 
       get = server.handle_message({
                                     "jsonrpc" => "2.0",

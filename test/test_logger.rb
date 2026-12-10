@@ -5,6 +5,11 @@ require "test_helper"
 class TestLogger < Minitest::Test
   include TestHelpers
 
+  def server_for(app)
+    @log_io = StringIO.new
+    NezhaCyberBountyMcp::MCP::Server.new(app: app, input: StringIO.new, output: StringIO.new, error: @log_io)
+  end
+
   def test_forced_color_contains_ansi_and_chinese_labels
     io = StringIO.new
     logger = NezhaCyberBountyMcp::MCP::Logger.new(io: io, color: :always)
@@ -85,5 +90,55 @@ class TestLogger < Minitest::Test
     logger2.attach_client("very-long-client-name-here")
     logger2.notify(method: "notifications/initialized")
     assert_match(/\[very-long-cli…\]/, io2.string)
+  end
+
+  def test_default_level_is_trace_and_can_be_filtered
+    io = StringIO.new
+    logger = NezhaCyberBountyMcp::MCP::Logger.new(io: io, color: :never)
+    assert_equal "trace", logger.level
+
+    logger.tool(id: 1, tool: "scope_status", ok: true, fields: %w[arguments.target])
+    assert_includes io.string, "TOOL"
+    assert_includes io.string, "参数键=[arguments.target]"
+
+    logger.level = "error"
+    before = io.string
+    logger.tool(id: 2, tool: "scope_status", ok: true)
+    assert_equal before, io.string
+
+    logger.error(method: "tools/call", id: 3, code: -32_600, message: "测试错误")
+    assert_includes io.string, "RPC ERR"
+  end
+
+  def test_logging_set_level_changes_runtime_verbosity
+    with_app do |app, _dir|
+      server = server_for(app)
+      response = server.handle_message({
+                                        "jsonrpc" => "2.0",
+                                        "id" => 20,
+                                        "method" => "logging/setLevel",
+                                        "params" => { "level" => "warning" }
+                                      })
+      assert_equal "warning", response["result"]["level"]
+      assert_equal "warning", server.logger.level
+    end
+  end
+
+  def test_argument_values_are_never_logged
+    with_app do |app, _dir|
+      server = server_for(app)
+      server.handle_message({
+                              "jsonrpc" => "2.0",
+                              "id" => 21,
+                              "method" => "tools/call",
+                              "params" => {
+                                "name" => "scope_check",
+                                "arguments" => { "target" => "https://secret.internal.example.com" }
+                              }
+                            })
+      log = @log_io.string
+      assert_includes log, "参数键="
+      refute_includes log, "secret.internal.example.com"
+    end
   end
 end

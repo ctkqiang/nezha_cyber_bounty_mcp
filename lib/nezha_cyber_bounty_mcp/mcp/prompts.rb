@@ -36,6 +36,14 @@ module NezhaCyberBountyMcp
               { "name" => "platform", "description" => "提交平台", "required" => true },
               { "name" => "notes", "description" => "测试笔记/请求响应摘要", "required" => true }
             ]
+          },
+          {
+            "name" => "engineering_loop",
+            "title" => "循环工程直到目标完成",
+            "description" => "自动设定目标并循环推进：goal_advance → 执行 action → goal_complete，直到 status=done；遇到人工步骤才暂停。",
+            "arguments" => [
+              { "name" => "goal_id", "description" => "目标编号（可留空先创建目标）", "required" => false }
+            ]
           }
         ]
       end
@@ -46,6 +54,7 @@ module NezhaCyberBountyMcp
         when "pre_submit_check" then pre_submit_check(args)
         when "plan_pentest" then plan_pentest(args)
         when "draft_report" then draft_report(args)
+        when "engineering_loop" then engineering_loop(args)
         else
           raise ToolError, "未知提示词：#{name}。可用：#{list.map { |item| item['name'] }.join('、')}"
         end
@@ -144,6 +153,44 @@ module NezhaCyberBountyMcp
             7. 禁止写入 DDoS 或压测工具命令。
           TEXT
           "起草报告：#{platform_name}"
+        )
+      end
+
+      def engineering_loop(args)
+        goal_id = args["goal_id"].to_s.strip
+        if goal_id.empty?
+          return message(
+            <<~TEXT,
+              当前没有指定目标。请先调用 goal_list 查看活跃目标；若为空，调用 goal_create 自动拆解目标，
+              例如 goal_create(objective="对 example.com 完成授权测试并提交补天", platform="butian",
+              asset="example.com", target_url="https://example.com", mode="bounty")。
+              创建后再次调用本提示词，并把 goal_id 传入。
+            TEXT
+            "循环工程：尚未指定目标"
+          )
+        end
+
+        message(
+          <<~TEXT,
+            目标编号：#{goal_id}。请执行循环工程，直到目标状态为 done 或遇到必须人工处理的步骤。
+
+            循环协议：
+            1. 调用 goal_status(goal_id="#{goal_id}") 查看进度与下一步；
+            2. 调用 goal_loop(goal_id="#{goal_id}") 自动推进可判定步骤；
+            3. 若返回 status=waiting，执行 action.tool，并把返回结果作为证据；
+            4. 调用 goal_complete(goal_id="#{goal_id}", step_id="...", evidence="...") 标记完成；
+            5. 重复 2-4，直到 goal_status.done=true；
+            6. 任何一步都不得跳过授权检查、七道门校验或用户提交确认。
+
+            红线：
+            - BAN=DDoS：禁止任何压力测试、泛洪、流量攻击；
+            - 只测试书面授权范围内的资产；
+            - submit_confirm 必须由用户原样传入「确认提交」；
+            - 不得在报告中写入 DDoS/压测工具命令。
+
+            现在开始第 1 步。
+          TEXT
+          "循环工程：#{goal_id}"
         )
       end
     end

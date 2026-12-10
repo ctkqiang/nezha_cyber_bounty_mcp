@@ -6,9 +6,10 @@ module NezhaCyberBountyMcp
     #
     # 形如：
     #   22:28:25.239 pid:87928 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
-    #   22:28:25.239 pid:87928 [opencode      ] NOTIFY   方法=notifications/initialized
     #   22:28:25.239 pid:87928 [opencode      ] RPC <-   id=2 方法=tools/list 27 个工具（scope=cn）（17.2 KB）[0.1ms]
     #
+    # 默认 verbosity = trace（最大），可用 NEZHA_LOG_LEVEL=debug/info/warning/error 降低；
+    # MCP 客户端也可以通过 logging/setLevel 在运行时调整。
     # 颜色策略：NEZHA_LOG_COLOR=auto|always|never（默认 auto：仅 TTY 上色），
     # 同时尊重 NO_COLOR。所有日志会以无 ANSI 的明文追加到 mcp.log。
     class Logger
@@ -19,6 +20,7 @@ module NezhaCyberBountyMcp
       }.freeze
       CLIENT_COLORS = %i[green yellow blue magenta cyan white].freeze
       LEVELS = {
+        trace: ["TRACE", :gray, false],
         start: ["START", :green, true],
         stop: ["STOP", :yellow, false],
         init: ["INIT", :cyan, true],
@@ -28,19 +30,38 @@ module NezhaCyberBountyMcp
         error: ["RPC ERR", :red, true],
         tool: ["TOOL", :magenta, false]
       }.freeze
+      SEVERITY = {
+        trace: "trace", start: "info", stop: "info", init: "info",
+        notify: "debug", request: "debug", response: "debug",
+        tool: "debug", error: "error"
+      }.freeze
+      LOG_LEVELS = {
+        "trace" => 0, "debug" => 1, "info" => 2, "notice" => 3,
+        "warning" => 4, "warn" => 4, "error" => 5, "critical" => 5,
+        "alert" => 5, "emergency" => 5
+      }.freeze
+      DEFAULT_LEVEL = "trace"
       LEVEL_WIDTH = 8
       CLIENT_WIDTH = 14
 
-      attr_reader :io, :log_path
+      attr_reader :io, :log_path, :level
 
-      def initialize(io: $stderr, color: nil, log_path: nil)
+      def initialize(io: $stderr, color: nil, log_path: nil, level: nil)
         @io = io
         @log_path = log_path
         @color_mode = (color || ENV.fetch("NEZHA_LOG_COLOR", "auto")).to_s
+        @level = normalize_level(level || ENV.fetch("NEZHA_LOG_LEVEL", DEFAULT_LEVEL))
         @mutex = Mutex.new
         @client = "stdio"
         @client_color = :gray
       end
+
+      def level=(value)
+        @level = normalize_level(value)
+      end
+
+      def trace? = @level == "trace"
+      def debug? = LOG_LEVELS.fetch(@level, 1) <= LOG_LEVELS["debug"]
 
       def attach_client(name)
         normalized = name.to_s.strip
@@ -48,11 +69,15 @@ module NezhaCyberBountyMcp
         @client_color = @client == "stdio" ? :gray : CLIENT_COLORS[@client.each_byte.sum % CLIENT_COLORS.size]
       end
 
-      def start(version:, platforms:, skills:, tools:, transport: "stdio")
-        write_line(
-          :start,
-          "nezha-cyber-bounty-mcp v#{version} 传输=#{transport} 平台=#{platforms} 技能=#{skills} 工具=#{tools} 语言=zh"
-        )
+      def start(version:, platforms:, skills:, tools:, transport: "stdio", home: nil, skills_dir: nil, vault_mode: nil, bridge: nil)
+        extras = []
+        extras << "数据目录=#{home}" if home
+        extras << "技能目录=#{skills_dir}" if skills_dir
+        extras << "保险库=#{vault_mode}" if vault_mode
+        extras << "桥接=#{bridge}" if bridge
+        message = "nezha-cyber-bounty-mcp v#{version} 传输=#{transport} 平台=#{platforms} 技能=#{skills} 工具=#{tools} 语言=zh"
+        message = "#{message} #{extras.join(' ')}" unless extras.empty?
+        write_line(:start, message)
       end
 
       def init(client:, version:, protocol:, capabilities: [])
@@ -60,37 +85,41 @@ module NezhaCyberBountyMcp
         display = [client, version].compact.map(&:to_s).reject(&:empty?).join(" ")
         display = "stdio" if display.empty?
         caps = Array(capabilities)
-        write_line(
-          :init,
-          "客户端=\"#{display}\" 协议=#{protocol} 分帧=ndjson 能力=[#{caps.join(',')}]"
-        )
+        write_line(:init, "客户端=\"#{display}\" 协议=#{protocol} 分帧=ndjson 能力=[#{caps.join(',')}]")
       end
 
       def notify(method:)
         write_line(:notify, "方法=#{method}")
       end
 
-      def rpc(id:, method:, detail: nil, bytes: nil, latency_ms: nil)
+      def trace(message)
+        write_line(:trace, message)
+      end
+
+      def rpc(id:, method:, detail: nil, bytes: nil, latency_ms: nil, fields: [])
         parts = ["id=#{id.nil? ? '-' : id}", "方法=#{method}"]
         parts << detail.to_s unless detail.to_s.empty?
+        parts.concat(format_fields(fields))
         parts << "(#{format_bytes(bytes)})" unless bytes.nil?
         parts << "[#{format_latency(latency_ms)}]" unless latency_ms.nil?
         write_line(:request, parts.join(" "))
       end
 
-      def tool(id:, tool:, ok:, bytes: nil, latency_ms: nil)
+      def tool(id:, tool:, ok:, bytes: nil, latency_ms: nil, fields: [])
         name = tool.to_s.empty? ? "unknown" : tool.to_s
         parts = ["id=#{id.nil? ? '-' : id}", "工具=#{name}", "结果=#{ok ? '成功' : '失败'}"]
+        parts.concat(format_fields(fields))
         parts << "(#{format_bytes(bytes)})" unless bytes.nil?
         parts << "[#{format_latency(latency_ms)}]" unless latency_ms.nil?
         write_line(:tool, parts.join(" "))
       end
 
-      def error(method:, id:, code:, message:, latency_ms: nil)
+      def error(method:, id:, code:, message:, latency_ms: nil, fields: [])
         parts = ["id=#{id.nil? ? '-' : id}"]
         parts << "方法=#{method}" unless method.to_s.empty?
         parts << "code=#{code}"
         parts << sanitize(message)
+        parts.concat(format_fields(fields))
         parts << "[#{format_latency(latency_ms)}]" unless latency_ms.nil?
         write_line(:error, parts.join(" "))
       end
@@ -102,9 +131,20 @@ module NezhaCyberBountyMcp
         )
       end
 
+      def normalize_level(value)
+        normalized = value.to_s.strip.downcase
+        return normalized if LOG_LEVELS.key?(normalized)
+        return "warning" if normalized == "warn"
+
+        DEFAULT_LEVEL
+      end
+
       private
 
       def write_line(level, message)
+        severity = SEVERITY.fetch(level, "debug")
+        return if LOG_LEVELS.fetch(severity, 0) < LOG_LEVELS.fetch(@level, 0)
+
         tag, color, bold = LEVELS.fetch(level)
         time = Time.now.strftime("%H:%M:%S.%L")
         client_label = pad_client
@@ -127,6 +167,13 @@ module NezhaCyberBountyMcp
           end
           append_plain(plain)
         end
+      end
+
+      def format_fields(fields)
+        keys = Array(fields).map(&:to_s).reject(&:empty?)
+        return [] unless debug? && !keys.empty?
+
+        ["参数键=[#{keys.join(',')}]"]
       end
 
       def append_plain(line)
