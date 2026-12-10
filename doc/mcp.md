@@ -34,7 +34,7 @@
     "prompts": { "listChanged": false },
     "logging": {}
   },
-  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.2.0" },
+  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.3.0" },
   "instructions": "..."
 }
 ```
@@ -46,7 +46,7 @@
 | `initialize` | 协商版本、返回能力与中文 instructions |
 | `notifications/initialized` | 客户端就绪通知（只记录，不响应） |
 | `ping` | 心跳 |
-| `tools/list` | 41 个工具 |
+| `tools/list` | 44 个工具 |
 | `tools/call` | 调用工具 |
 | `resources/list` | 技能、平台、授权、报告、目标、桥接 |
 | `resources/templates/list` | `skills/{id}`、`reports/{id}`、`goals/{id}` |

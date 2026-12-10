@@ -47,10 +47,31 @@ drafted → validated → prepared → awaiting_manual → submitted
 4. 生成 SHA256 指纹；
 5. 落库为 `drafted`。
 
+## 安全框架映射
+
+`report_draft` 会根据 `vuln_class` 自动生成五框架映射：
+
+```json
+"frameworks": {
+  "mitre": { "tactics": [], "techniques": [] },
+  "stride": [],
+  "pasta": [],
+  "owasp": { "edition": "2021", "items": [] },
+  "nist": { "csf": [], "sp_800_115": [] }
+}
+```
+
+- `report_preview` 会渲染“安全框架映射”章节；
+- `report_enrich(report_id, frameworks=[...])` 可为旧报告补充/刷新；
+- 支持 MITRE ATT&CK、STRIDE、PASTA、OWASP Top 10 2021、
+  NIST CSF 2.0 与 SP 800-115；
+- 映射是辅助分析，不改变授权范围与 BAN=DDoS。
+
+详见[安全框架映射](frameworks.md)。
+
 ## 七道门
 
 `report_validate` 逐门返回 `pass/warn/fail`：
-
 | 门 | 规则 | fail 示例 |
 | --- | --- | --- |
 | 授权范围 | 授权有效；target_url 在范围内 | 未登记授权 |

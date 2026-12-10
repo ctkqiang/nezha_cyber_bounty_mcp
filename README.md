@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml"><img src="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-red.svg" alt="version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.3.0-red.svg" alt="version"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
   <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-3.2%2B-CC342D.svg" alt="Ruby"></a>
   <a href="doc/mcp.md"><img src="https://img.shields.io/badge/MCP-stdio-8A2BE2.svg" alt="MCP"></a>
@@ -24,8 +24,8 @@
 
 - **纯 Ruby，零运行时依赖**：JSON-RPC stdio、AES-256-GCM、HTTP 桥接、CVSS、
   报告、目标引擎、CLI 全部用 Ruby 标准库实现；没有 Python，没有原生扩展。
-- **41 个解耦工具**：授权 3、平台 2、认证 4、桥接 3、守卫 1、技能 4、侦察 5、
-  目标 8、报告 7、提交 3、自动化 1。一文件一工具，统一入口做 BAN=DDoS 拦截与中文错误包装。
+- **44 个解耦工具**：授权 3、平台 2、认证 4、桥接 3、守卫 1、技能 4、侦察 5、
+  框架 3、目标 8、报告 7、提交 3、自动化 1。一文件一工具，统一入口做 BAN=DDoS 拦截与中文错误包装。
 - **33 家平台适配器**：补天、CNVD、腾讯 TSRC、小米 MiSRC、快手 KSRC、阿里 ASRC、
   字节 ByteSRC、百度 BSRC、京东 JSRC、美团 MSRC、滴滴 DSRC、华为 SRC、360 SRC、
   网易 NSRC、OPPO OSRC、vivo vSRC，以及携程、B 站、小红书、拼多多、荣耀、大疆、
@@ -35,6 +35,8 @@
   `lib/nezha_cyber_bounty_mcp/skills/**/*.md` 读取。
 - **FOFA + Censys 被动侦察**：只读 API 查询，API key 加密保存；不向目标发流量，
   查询前受授权范围守卫约束。
+- **五套安全框架**：MITRE ATT&CK、STRIDE、PASTA、OWASP Top 10 2021、
+  NIST CSF 2.0 / SP 800-115；报告自动映射，支持中文威胁建模。
 - **自动目标 + 循环工程**：`goal_create` 把一句目标拆成 10 个步骤；
   `goal_advance` 自动推进授权/登录态/技能计划/报告关联/校验/回执；
   `goal_loop` 循环直到完成或遇到必须人工确认的提交步骤。
@@ -69,6 +71,7 @@
 - [一键自动赏金](#一键自动赏金)
 - [工具](#工具)
 - [技能库](#技能库)
+- [安全框架映射](#安全框架映射)
 - [被动侦察：FOFA + Censys](#被动侦察fofa--censys)
 - [浏览器桥接与扩展](#浏览器桥接与扩展)
 - [彩色 CLI](#彩色-cli)
@@ -216,14 +219,14 @@ ruby exe/nezha-cyber-bounty-mcp doctor
 ```sh
 ruby exe/nezha-cyber-bounty-mcp --no-color version
 ruby exe/nezha-cyber-bounty-mcp --no-color doctor
-bundle exec rake test        # 92 个用例
+bundle exec rake test        # 99 个用例
 ```
 
 ### 构建 gem
 
 ```sh
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.2.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.3.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -350,7 +353,7 @@ printf '%s\n' \
 - stdout：JSON-RPC（ndjson），每行一个合法 JSON；
 - stderr：彩色日志；
 - 初始化后应看到 `serverInfo.name=nezha-cyber-bounty-mcp`；
-- `tools/list` 返回 41 个工具。
+- `tools/list` 返回 44 个工具。
 
 ### 浏览器扩展
 
@@ -374,7 +377,7 @@ printf '%s\n' \
 
 ### 工具与体积
 
-- 41 个工具，`tools/list` 响应约 **20.5 KB**；
+- 44 个工具，`tools/list` 响应约 **22.3 KB**；
 - 没有作用域裁剪（scope）；所有工具一次性暴露，便于客户端发现；
 - 工具按域命名：`scope_*`、`auth_*`、`bridge_*`、`skill*`、`goal_*`、
   `report_*`、`submit_*`。
@@ -467,7 +470,7 @@ ruby exe/nezha-cyber-bounty-mcp doctor
   授权范围          异常  未登记（先 scope_set）
   技能库            正常  207 个
   平台适配器        正常  33 家
-  工具注册表        正常  41 个
+  工具注册表        正常  44 个
   浏览器扩展        正常  extension/manifest.json
   桥接端口          正常  127.0.0.1:8720 可用
 ```
@@ -640,7 +643,7 @@ bounty_auto(
 
 ## 工具
 
-共 **41 个**，一文件一工具，统一入口做封禁检查与错误包装。
+共 **44 个**，一文件一工具，统一入口做封禁检查与错误包装。
 
 | 分组 | 工具 |
 | --- | --- |
@@ -651,6 +654,7 @@ bounty_auto(
 | 守卫 | `guard_check` |
 | 技能 | `skills_list` `skill_read` `skill_search` `pentest_plan` |
 | 侦察 | `fofa_search` `censys_search` `recon_auth_set` `recon_auth_status` `recon_auth_clear` |
+| 框架 | `framework_map` `threat_model` `report_enrich` |
 | 目标 | `goal_create` `goal_list` `goal_status` `goal_next` `goal_advance` `goal_loop` `goal_complete` `goal_block` |
 | 报告 | `report_draft` `report_validate` `report_preview` `report_export` `report_list` `dedupe_check` `cvss_calc` |
 | 提交 | `submit_prepare` `submit_confirm` `submit_status` |
@@ -703,6 +707,48 @@ nezha-cyber-bounty-mcp skills --all
 ```
 
 详见 [`doc/skills.md`](doc/skills.md)。
+
+---
+
+## 安全框架映射
+
+内置五套框架，用于威胁建模、报告补充与测试计划：
+
+| 框架 | 版本/范围 | 用途 |
+| --- | --- | --- |
+| MITRE ATT&CK | Enterprise | 战术/技术映射 |
+| STRIDE | Microsoft | 身份伪造/篡改/抵赖/泄露/拒绝服务/提权 |
+| PASTA | 7 阶段 | 从业务目标到风险分析 |
+| OWASP Top 10 | 2021 | Web 风险检查表 |
+| NIST | CSF 2.0 + SP 800-115 | 治理/识别/保护/检测/响应/恢复与测试阶段 |
+
+### 工具
+
+| 工具 | 作用 |
+| --- | --- |
+| `framework_map` | 漏洞类型 → 五框架映射；不传类型时返回目录 |
+| `threat_model` | 生成中文威胁建模文档 |
+| `report_enrich` | 为已有报告补充/刷新框架映射 |
+
+```text
+framework_map(vuln_class="sqli", framework="all")
+framework_map(vuln_class="IDOR", framework="owasp")
+
+threat_model(asset="example.com 订单服务", platform="butian",
+             frameworks=["stride","pasta","owasp","mitre","nist"])
+
+report_enrich(report_id="RPT-...", frameworks=["mitre","owasp","nist"])
+```
+
+### 报告自动映射
+
+`report_draft` 会根据 `vuln_class` 自动写入 `frameworks`，`report_preview`
+渲染“安全框架映射”章节，包含 MITRE 技术、STRIDE 类别、PASTA 阶段、
+OWASP 条目与 NIST 功能/测试阶段。旧报告可用 `report_enrich` 补齐。
+
+说明：映射是辅助分析，不替代人工判断；不改变授权范围与 BAN=DDoS。
+
+详见 [`doc/frameworks.md`](doc/frameworks.md)。
 
 ---
 
@@ -838,6 +884,7 @@ nezha-cyber-bounty-mcp goal-loop G-20261210-AB12CD
 | `status` | 授权/保险库/桥接/报告/目标 |
 | `platforms` | 33 家平台 |
 | `skills [查询]` | 技能库 |
+| `frameworks [类别]` | 安全框架目录/映射 |
 | `goals [状态]` | 目标列表 |
 | `goal-create` | 自动目标 |
 | `goal-next` / `goal-advance` / `goal-loop` | 查看/推进/循环 |
@@ -854,7 +901,7 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 默认 **最大 verbosity（trace）**，输出到 stderr：
 
 ```text
-23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.2.0 传输=stdio 平台=33 技能=207 工具=41 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.3.0 传输=stdio 平台=33 技能=207 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -886,7 +933,7 @@ NO_COLOR=1
 ```bash
 make            # 彩色帮助
 make install    # bundle install
-make test       # 92 个用例
+make test       # 99 个用例
 make check      # 语法 + 测试 + 扩展 JS
 make ci         # check + gem build
 make build      # gem build
@@ -911,7 +958,7 @@ make release    # 构建并提示发布
 lib/nezha_cyber_bounty_mcp/
 ├── mcp/                  # JSON-RPC、Logger、Prompts
 ├── cli/                  # 彩色 CLI 与 UI
-├── tools/                # 41 个工具
+├── tools/                # 44 个工具
 ├── platforms/            # 33 家平台（src/ 企业 SRC）
 ├── goals/                # 目标引擎
 ├── report/               # 报告/校验/CVSS/去重/提交包
@@ -969,14 +1016,14 @@ ruby -Ilib -Itest -e 'Dir["test/test_*.rb"].sort.each { |f| require File.expand_
 - 技能加载/嵌套/来源元数据/限流；
 - CVSS 3.1 官方向量；
 - 报告构建/七道门/去重/导出；
-- 41 个工具注册与完整流程；
+- 44 个工具注册与完整流程；
 - 桥接 HTTP/Bearer/Cookie/命令/回执；
 - MCP initialize/tools/resources/prompts/templates/logging；
 - Logger 颜色/级别/参数键/明文文件；
 - 目标引擎/循环/阻塞；
 - CLI 帮助/doctor/version/目标命令。
 
-当前：**92 runs / 1365 assertions / 0 failures**。
+当前：**99 runs / 1437 assertions / 0 failures**。
 
 ---
 
@@ -994,6 +1041,7 @@ GitBook 结构见 [`doc/`](doc/)：
 - [报告](doc/report.md)
 - [平台](doc/platforms.md)
 - [技能](doc/skills.md)
+- [安全框架](doc/frameworks.md)
 - [被动侦察](doc/recon.md)
 - [桥接](doc/bridge.md)
 - [日志](doc/logging.md)

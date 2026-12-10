@@ -20,6 +20,7 @@ nezha-cyber-bounty-mcp [命令] [选项]
 | `status` | 授权、保险库、桥接、报告、活跃目标概览 |
 | `platforms` | 33 家平台矩阵 |
 | `skills [关键词]` | 浏览/搜索技能库 |
+| `frameworks [类别]` | 安全框架目录/漏洞映射 |
 | `goals [active\|done\|blocked]` | 目标列表 |
 | `goal-create "目标"` | 自动设定目标并拆解步骤 |
 | `goal-next [id]` | 只读查看下一步 |

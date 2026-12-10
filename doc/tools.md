@@ -1,6 +1,6 @@
 # 工具参考
 
-当前共 **41 个工具**，按职责分域命名。所有工具：
+当前共 **44 个工具**，按职责分域命名。所有工具：
 
 - 受 `BAN=DDoS` 入口守卫；
 - 业务错误以 `isError=true` + 中文文本返回；
@@ -119,6 +119,16 @@ goal_create(
 | `bounty_auto` | 一键创建/恢复目标并循环推进，中文返回进度与下一步 |
 
 `bounty_auto` 不会自动提交；`submit_confirm` 仍需用户确认。
+
+## 框架（3）
+
+| 工具 | 作用 |
+| --- | --- |
+| `framework_map` | 漏洞类型 → MITRE/STRIDE/PASTA/OWASP/NIST |
+| `threat_model` | 中文威胁建模文档 |
+| `report_enrich` | 为已有报告补充框架映射 |
+
+详见[安全框架映射](frameworks.md)。
 
 ## 报告（7）
 

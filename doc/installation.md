@@ -49,7 +49,7 @@ printf '%s\n' \
 
 ```bash
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.2.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.3.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -144,7 +144,7 @@ bundle install
 bundle exec rake test
 ```
 
-运行时数据兼容 1.0.0 → 1.2.0；新增的 `goals.json` 会自动创建。升级前建议备份
+运行时数据兼容 1.0.0 → 1.3.0；新增的 `goals.json` 会自动创建。升级前建议备份
 `~/.nezha-cyber-bounty-mcp/`。
 
 ## 卸载
