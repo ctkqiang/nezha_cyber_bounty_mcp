@@ -1,0 +1,358 @@
+# frozen_string_literal: true
+
+require "json"
+require "time"
+
+module NezhaCyberBountyMcp
+  module MCP
+    # MCP stdio 服务端：逐行 JSON-RPC 2.0。
+    #
+    # 支持：initialize / ping / tools.list / tools.call /
+    #       resources.list / resources.templates.list / resources.read /
+    #       prompts.list / prompts.get / logging.setLevel 与通知消息。
+    #
+    # 日志通过 MCP::Logger 输出到 stderr（中文、彩色、结构化），
+    # stdout 仅承载协议 JSON。
+    class Server
+      PROTOCOL_VERSIONS = %w[2025-11-25 2025-06-18 2025-03-26 2024-11-05 2024-10-07].freeze
+      SERVER_NAME = "nezha-cyber-bounty-mcp"
+
+      attr_reader :logger
+
+      def initialize(app: nil, input: $stdin, output: $stdout, error: $stderr, logger: nil)
+        @app = app || NezhaCyberBountyMcp.app
+        @input = input
+        @output = output
+        @prompts = Prompts.new(@app)
+        @logger = logger || Logger.new(io: error, log_path: @app.config.log_path)
+        @stats = { rpcs: 0, tools: 0, notifs: 0, errors: 0 }
+        @client_name = "stdio"
+        @client_version = nil
+        @client_capabilities = []
+        @stop_reason = "eof"
+        @started_at = nil
+      end
+
+      def start
+        @started_at = Time.now
+        @logger.start(
+          version: NezhaCyberBountyMcp::VERSION,
+          platforms: Platforms::Registry.size,
+          skills: @app.skills.index.size,
+          tools: @app.tools.names.size
+        )
+        @output.sync = true if @output.respond_to?(:sync=)
+        @input.each_line do |line|
+          line = line.strip
+          next if line.empty?
+
+          response = handle_line(line)
+          write_message(response) if response
+        end
+      rescue Interrupt
+        @stop_reason = "interrupt"
+      rescue StandardError
+        @stop_reason = "error"
+        raise
+      ensure
+        @app.bridge.stop rescue nil
+        @logger.stop(
+          reason: @stop_reason,
+          uptime: uptime_seconds,
+          rpcs: @stats[:rpcs],
+          tools: @stats[:tools],
+          notifs: @stats[:notifs],
+          errors: @stats[:errors]
+        )
+      end
+
+      alias run start
+
+      # 便于测试：处理一行 JSON 并返回响应 Hash（通知返回 nil）。
+      def handle_line(line)
+        started = monotonic
+        handle_message(JSON.parse(line), started: started)
+      rescue JSON::ParserError
+        @stats[:rpcs] += 1
+        @stats[:errors] += 1
+        @logger.error(method: nil, id: nil, code: -32_700, message: "JSON 解析失败", latency_ms: elapsed_ms(started))
+        error_response(nil, -32_700, "JSON 解析失败")
+      end
+
+      def handle_message(message, started: monotonic)
+        return nil unless message.is_a?(Hash)
+
+        id = message["id"]
+        method = message["method"].to_s
+        return nil if method.empty?
+
+        params = message["params"] || {}
+
+        case method
+        when "initialize"
+          register_client(params)
+          result = initialize_result(params)
+          @stats[:rpcs] += 1
+          @logger.init(
+            client: @client_name,
+            version: @client_version,
+            protocol: result["protocolVersion"],
+            capabilities: @client_capabilities
+          )
+          result_response(id, result)
+        when "notifications/initialized", "notifications/cancelled"
+          @stats[:notifs] += 1
+          @logger.notify(method: method)
+          nil
+        when "ping"
+          rpc_response(id, method, started, detail: "心跳正常") { result_response(id, {}) }
+        when "logging/setLevel"
+          rpc_response(id, method, started, detail: "级别=#{params['level'] || '默认'}") do
+            result_response(id, {})
+          end
+        when "tools/list"
+          tools = @app.tools.list
+          rpc_response(id, method, started, detail: "#{tools.size} 个工具（scope=cn）") do
+            result_response(id, { "tools" => tools })
+          end
+        when "tools/call"
+          name = params["name"].to_s
+          result = @app.tools.call(params["name"], params["arguments"] || {})
+          @stats[:rpcs] += 1
+          @stats[:tools] += 1
+          @logger.tool(
+            id: id,
+            tool: name,
+            ok: !result["isError"],
+            bytes: result_bytes(result),
+            latency_ms: elapsed_ms(started)
+          )
+          result_response(id, result)
+        when "resources/list"
+          resources = resource_list
+          rpc_response(id, method, started, detail: "#{resources.size} 个资源") do
+            result_response(id, { "resources" => resources })
+          end
+        when "resources/templates/list"
+          templates = resource_templates
+          rpc_response(id, method, started, detail: "#{templates.size} 个模板") do
+            result_response(id, { "resourceTemplates" => templates })
+          end
+        when "resources/read"
+          uri = params["uri"].to_s
+          text, mime = read_resource(uri)
+          if text.nil?
+            fail_rpc(id, method, started, -32_602, "未知资源：#{uri}")
+          else
+            rpc_response(id, method, started, detail: "资源=#{uri}") do
+              result_response(id, { "contents" => [{ "uri" => uri, "mimeType" => mime, "text" => text }] })
+            end
+          end
+        when "prompts/list"
+          prompts = @prompts.list
+          rpc_response(id, method, started, detail: "#{prompts.size} 个提示词") do
+            result_response(id, { "prompts" => prompts })
+          end
+        when "prompts/get"
+          name = params["name"].to_s
+          begin
+            prompt = @prompts.get(name, params["arguments"] || {})
+            rpc_response(id, method, started, detail: "提示词=#{name}") { result_response(id, prompt) }
+          rescue ToolError => e
+            fail_rpc(id, method, started, -32_602, e.message)
+          end
+        else
+          if id.nil?
+            @stats[:notifs] += 1
+            @logger.notify(method: "#{method}（未实现，已忽略）")
+            nil
+          else
+            fail_rpc(id, method, started, -32_601, "未知方法：#{method}")
+          end
+        end
+      rescue StandardError => e
+        fail_rpc(id, method, started, -32_603, "内部错误：#{e.class}: #{e.message}")
+      end
+
+      private
+
+      def initialize_result(params)
+        requested = params["protocolVersion"].to_s
+        version = PROTOCOL_VERSIONS.include?(requested) ? requested : PROTOCOL_VERSIONS.first
+        {
+          "protocolVersion" => version,
+          "capabilities" => {
+            "tools" => { "listChanged" => false },
+            "resources" => { "subscribe" => false, "listChanged" => false },
+            "prompts" => { "listChanged" => false },
+            "logging" => {}
+          },
+          "serverInfo" => { "name" => SERVER_NAME, "version" => NezhaCyberBountyMcp::VERSION },
+          "instructions" => instructions
+        }
+      end
+
+      def register_client(params)
+        info = params["clientInfo"].is_a?(Hash) ? params["clientInfo"] : {}
+        name = info["name"].to_s.strip
+        @client_name = name.empty? ? "stdio" : name
+        version = info["version"].to_s.strip
+        @client_version = version.empty? ? nil : version
+        caps = params["capabilities"]
+        @client_capabilities = caps.is_a?(Hash) ? caps.keys : []
+        @logger.attach_client(@client_name)
+      end
+
+      def instructions
+        <<~TEXT
+          哪吒网络安全赏金 MCP（中国平台版）。支持补天、CNVD、腾讯/小米/快手等企业 SRC。
+
+          工作流：
+          1. scope_set 登记书面授权范围（必须包含授权确认语句）；
+          2. auth_login / 浏览器扩展手动登录后 auth_import_session 同步登录态；
+          3. pentest_plan 读取 skills 目录生成测试计划；
+          4. report_draft → report_validate → report_export；
+          5. submit_prepare → 浏览器扩展填表 → submit_confirm / 人工提交。
+
+          安全边界：BAN=DDoS，禁止拒绝服务与压力测试；只允许书面授权范围内的非破坏性测试。
+          凭证使用 AES-256-GCM 本地加密；工具不会返回明文密码或 Cookie 值。
+        TEXT
+      end
+
+      def resource_list
+        skills = @app.skills.index.map do |skill|
+          {
+            "uri" => "nezha://skills/#{skill['id']}",
+            "name" => skill["title"],
+            "description" => "技能：#{skill['title']}（平台：#{Array(skill['platforms']).join('、')}）",
+            "mimeType" => "text/markdown"
+          }
+        end
+        [
+          {
+            "uri" => "nezha://skills",
+            "name" => "技能索引",
+            "description" => "lib/nezha_cyber_bounty_mcp/skills/* 的索引",
+            "mimeType" => "application/json"
+          },
+          {
+            "uri" => "nezha://platforms",
+            "name" => "平台列表",
+            "description" => "内置中国漏洞平台与登录/提交方式",
+            "mimeType" => "application/json"
+          },
+          {
+            "uri" => "nezha://scope",
+            "name" => "授权范围",
+            "description" => "当前本地登记的授权域与排除项",
+            "mimeType" => "application/json"
+          },
+          {
+            "uri" => "nezha://reports",
+            "name" => "报告列表",
+            "description" => "本地报告摘要",
+            "mimeType" => "application/json"
+          },
+          {
+            "uri" => "nezha://bridge",
+            "name" => "浏览器桥接状态",
+            "description" => "桥接服务与已推送命令状态",
+            "mimeType" => "application/json"
+          }
+        ] + skills
+      end
+
+      def resource_templates
+        [
+          {
+            "uriTemplate" => "nezha://skills/{id}",
+            "name" => "技能文档",
+            "description" => "读取 lib/nezha_cyber_bounty_mcp/skills/{id}.md 的完整中文内容",
+            "mimeType" => "text/markdown"
+          },
+          {
+            "uriTemplate" => "nezha://reports/{id}",
+            "name" => "报告详情",
+            "description" => "读取指定报告编号的 Markdown 全文（预留）",
+            "mimeType" => "text/markdown"
+          }
+        ]
+      end
+
+      def read_resource(uri)
+        case uri
+        when "nezha://skills"
+          [JSON.pretty_generate(@app.skills.index), "application/json"]
+        when %r{\Anezha://skills/(.+)\z}
+          skill = @app.skills.find(Regexp.last_match(1))
+          return nil if skill.nil?
+
+          [skill["body"], "text/markdown"]
+        when "nezha://platforms"
+          [JSON.pretty_generate(Platforms::Registry.all.map(&:to_h)), "application/json"]
+        when "nezha://scope"
+          [JSON.pretty_generate(@app.scope.summary), "application/json"]
+        when "nezha://reports"
+          [JSON.pretty_generate(@app.reports.list), "application/json"]
+        when %r{\Anezha://reports/(.+)\z}
+          report = @app.reports.load(Regexp.last_match(1))
+          [Report::Rendering.render(report), "text/markdown"]
+        when "nezha://bridge"
+          [JSON.pretty_generate(@app.bridge.snapshot), "application/json"]
+        end
+      end
+
+      def rpc_response(id, method, started, detail: nil)
+        response = yield
+        @stats[:rpcs] += 1
+        @logger.rpc(
+          id: id,
+          method: method,
+          detail: detail,
+          bytes: result_bytes(response["result"]),
+          latency_ms: elapsed_ms(started)
+        )
+        response
+      end
+
+      def fail_rpc(id, method, started, code, message)
+        @stats[:rpcs] += 1
+        @stats[:errors] += 1
+        @logger.error(id: id, method: method, code: code, message: message, latency_ms: elapsed_ms(started))
+        id.nil? ? nil : error_response(id, code, message)
+      end
+
+      def result_bytes(result)
+        JSON.generate(result).bytesize
+      rescue StandardError
+        nil
+      end
+
+      def result_response(id, result)
+        { "jsonrpc" => "2.0", "id" => id, "result" => result }
+      end
+
+      def error_response(id, code, message)
+        { "jsonrpc" => "2.0", "id" => id, "error" => { "code" => code, "message" => message } }
+      end
+
+      def write_message(message)
+        @output.write(JSON.generate(message))
+        @output.write("\n")
+        @output.flush
+      end
+
+      def monotonic
+        Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      end
+
+      def elapsed_ms(started)
+        ((monotonic - started) * 1000).round(1)
+      end
+
+      def uptime_seconds
+        @started_at.nil? ? 0.0 : Time.now - @started_at
+      end
+    end
+  end
+end
