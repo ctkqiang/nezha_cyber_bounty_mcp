@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml"><img src="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.0-red.svg" alt="version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.6.0-red.svg" alt="version"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
   <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-3.2%2B-CC342D.svg" alt="Ruby"></a>
   <a href="doc/mcp.md"><img src="https://img.shields.io/badge/MCP-stdio-8A2BE2.svg" alt="MCP"></a>
@@ -220,14 +220,14 @@ ruby exe/nezha-cyber-bounty-mcp doctor
 ```sh
 ruby exe/nezha-cyber-bounty-mcp --no-color version
 ruby exe/nezha-cyber-bounty-mcp --no-color doctor
-bundle exec rake test        # 103 个用例
+bundle exec rake test        # 104 个用例
 ```
 
 ### 构建 gem
 
 ```sh
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.5.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.6.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -904,7 +904,7 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 默认 **最大 verbosity（trace）**，输出到 stderr：
 
 ```text
-23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.5.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.6.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -918,9 +918,16 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 - 启动时会打印两段可复制的 `CONFIG` 块（Claude/Cursor/Gemini + OpenCode），
   JSON 行不含日志前缀，可直接粘贴到客户端；
 - 配置块只包含 Ruby/exe 路径、`NEZHA_HOME` 与日志级别，不含任何凭证；
+- **完整交互日志**（默认 `NEZHA_LOG_PAYLOAD=full`）：
+  - `TRACE 请求体`：id、方法、完整参数 JSON；
+  - `TRACE 响应体`：id、方法、完整响应 JSON；
+  - `INIT`：客户端名称/版本、协议、能力、父进程 PID、`CLAUDE_CODE_*`/
+    `OPENCODE_*` 环境键提示；
+  - 敏感字段（password/token/secret/cookie/authorization/csrf）显示
+    `[REDACTED]`；单条 payload 默认上限 262144 字节；
 - 运行时 `logging/setLevel` 可调；
 - 明文副本：`~/.nezha-cyber-bounty-mcp/mcp.log`（0600，无 ANSI）；
-- 隐私：只记录方法/工具/参数键/大小/耗时，不记录参数值、密码、Cookie。
+- 关闭完整 payload：`NEZHA_LOG_PAYLOAD=off`；仍保留 RPC/TOOL 摘要。
 
 控制：
 
@@ -928,7 +935,8 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 NEZHA_LOG_LEVEL=warning
 NEZHA_LOG_COLOR=never
 NO_COLOR=1
-NEZHA_PRINT_CONFIG=0   # 关闭启动配置块
+NEZHA_PRINT_CONFIG=0     # 关闭启动配置块
+NEZHA_LOG_PAYLOAD=off    # 关闭完整请求/响应体
 ```
 
 详见 [`doc/logging.md`](doc/logging.md)。
@@ -940,7 +948,7 @@ NEZHA_PRINT_CONFIG=0   # 关闭启动配置块
 ```bash
 make            # 彩色帮助
 make install    # bundle install
-make test       # 103 个用例
+make test       # 104 个用例
 make check      # 语法 + 测试 + 扩展 JS
 make ci         # check + gem build
 make build      # gem build
@@ -1030,7 +1038,7 @@ ruby -Ilib -Itest -e 'Dir["test/test_*.rb"].sort.each { |f| require File.expand_
 - 目标引擎/循环/阻塞；
 - CLI 帮助/doctor/version/目标命令。
 
-当前：**103 runs / 1581 assertions / 0 failures**。
+当前：**104 runs / 1591 assertions / 0 failures**。
 
 ---
 

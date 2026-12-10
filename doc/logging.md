@@ -5,7 +5,7 @@
 MCP 日志默认 `trace`（最大），输出到 **stderr**：
 
 ```text
-23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.5.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.6.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -41,6 +41,25 @@ BEGIN/END 之间的内容即可。
 - 配置块同时写入 `mcp.log` 明文；
 - 关闭：`NEZHA_PRINT_CONFIG=0`；
 - 配置块只走 stderr，stdout 仍只有 JSON-RPC。
+
+## 完整交互日志
+
+默认 `NEZHA_LOG_PAYLOAD=full`，每次请求/响应都会记录完整 JSON（已脱敏）：
+
+```text
+TRACE    请求体 id=2 方法=tools/call 参数={"name":"scope_check","arguments":{"target":"https://example.com"}}
+TOOL     id=2 工具=scope_check 结果=成功 参数键=[target] (213 B) [0.1ms]
+TRACE    响应体 id=2 方法=tools/call 结果={"jsonrpc":"2.0","id":2,"result":{"content":[...],"isError":false}}
+```
+
+- `INIT` 记录客户端名称/版本、协议、能力、父进程 PID 与
+  `CLAUDE_CODE_*`/`OPENCODE_*` 环境键（不记录值）；
+- 敏感键（password/token/secret/cookie/authorization/csrf）统一
+  `[REDACTED]`，包括数组/对象；
+- 单条 payload 默认 262144 字节，超出标注 `…[truncated]`；
+- 关闭：`NEZHA_LOG_PAYLOAD=off`（仍保留 RPC/TOOL 摘要）；
+- 调整上限：`NEZHA_LOG_PAYLOAD_MAX=524288`；
+- 日志只写 stderr 与 `mcp.log`，stdout 仍只有 JSON-RPC。
 
 ## 字段
 

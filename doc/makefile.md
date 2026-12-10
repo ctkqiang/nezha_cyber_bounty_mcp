@@ -74,7 +74,7 @@ make ci
 
 ```bash
 make build
-gem install ./nezha_cyber_bounty_mcp-1.5.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.6.0.gem
 make release   # 构建后提示 gem push 与 tag 检查
 ```
 
