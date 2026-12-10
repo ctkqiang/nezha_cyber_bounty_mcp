@@ -4,6 +4,30 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.7.0] - 2026-12-11
+
+### 新增
+
+- 启动客户端配置改为**单行 JSON + 日志前缀**：
+  `CONFIG 客户端配置（...） {"mcpServers":{...}}`；
+- 启动时自动复制客户端配置到剪贴板：
+  - `NEZHA_COPY_CONFIG=claude`（默认）/`opencode`/`off`；
+  - macOS `pbcopy`、Wayland `wl-copy`、X11 `xclip/xsel`、Windows `clip`；
+  - 复制成功/失败均以 CONFIG/TRACE 行记录；
+- `NEZHA_COPY_CONFIG=off` 关闭自动复制。
+
+### 变更
+
+- 请求/响应日志保持单行 JSON（JSON.generate + Redactor + 截断）；
+- 移除 BEGIN/END 多行配置块，统一为 logger 风格；
+- 测试 104 → 106，断言 1591 → 1600；版本 1.6.0 → 1.7.0。
+
+### 质量
+
+- 106 runs / 1600 assertions / 0 failures；
+- 实际运行验证：CONFIG 单行、剪贴板内容为合法 JSON；
+- stdout 仍只有 JSON-RPC。
+
 ## [1.6.0] - 2026-12-11
 
 ### 新增
