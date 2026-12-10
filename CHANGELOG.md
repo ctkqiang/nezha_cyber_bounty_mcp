@@ -4,6 +4,33 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.6.0] - 2026-12-11
+
+### 新增
+
+- 完整交互日志（默认开启）：
+  - `TRACE 请求体`：记录 id、方法、完整参数 JSON；
+  - `TRACE 响应体`：记录 id、方法、完整响应 JSON；
+  - `INIT`：客户端名称/版本/协议/能力、父进程 PID，以及
+    `CLAUDE_CODE_*`/`OPENCODE_*` 等环境键提示（只记录键名）；
+  - 便于在 Claude Code / OpenCode 日志中看到“谁调用、调什么、返回什么”。
+- 敏感字段深度脱敏：`password/token/secret/cookie/authorization/csrf`
+  等键的值统一显示为 `[REDACTED]`，包括数组/对象；
+- `NEZHA_LOG_PAYLOAD`（默认 `full`；`off/summary` 关闭完整体）与
+  `NEZHA_LOG_PAYLOAD_MAX`（默认 262144 字节，超出截断）。
+
+### 变更
+
+- 日志响应体在 `result_response/error_response` 中统一记录；
+- 测试 103 → 104、断言 1581 → 1591；版本 1.5.0 → 1.6.0；
+- 日志仍只走 stderr，stdout 仍只有 JSON-RPC。
+
+### 质量
+
+- 104 runs / 1591 assertions / 0 failures；
+- 验证 password 日志显示 `[REDACTED]`；
+- `NEZHA_LOG_PAYLOAD=off` 时无请求/响应体但保留 TOOL/RPC 摘要。
+
 ## [1.5.0] - 2026-12-11
 
 ### 新增
