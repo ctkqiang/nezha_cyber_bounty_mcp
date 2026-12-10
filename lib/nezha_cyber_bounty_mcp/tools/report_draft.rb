@@ -20,7 +20,8 @@ module NezhaCyberBountyMcp
             "cvss_vector" => Schema.string("CVSS 3.1 向量（可选，例如 CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H）"),
             "remediation" => Schema.string("修复建议（可留空，默认给出通用建议）"),
             "evidence" => Schema.string("证据说明（请求记录、截图、日志；禁止 TODO）"),
-            "parameter" => Schema.string("可选：涉及的参数名，用于去重指纹")
+            "parameter" => Schema.string("可选：涉及的参数名，用于去重指纹"),
+            "goal_id" => Schema.string("可选：关联目标编号，创建后自动挂到该目标")
           },
           required: %w[platform asset title vuln_class summary steps impact]
         )
@@ -28,6 +29,7 @@ module NezhaCyberBountyMcp
 
       def perform(args)
         report = app.builder.build(args)
+        app.goals.attach_report(args["goal_id"], report["id"]) if args["goal_id"]
         {
           "ok" => true,
           "report" => report,

@@ -34,6 +34,8 @@ require_relative "nezha_cyber_bounty_mcp/report/builder"
 require_relative "nezha_cyber_bounty_mcp/report/validator"
 require_relative "nezha_cyber_bounty_mcp/report/submission_payload"
 
+require_relative "nezha_cyber_bounty_mcp/goals/engine"
+
 require_relative "nezha_cyber_bounty_mcp/registry/tool"
 require_relative "nezha_cyber_bounty_mcp/tools/base"
 Dir[File.join(__dir__, "nezha_cyber_bounty_mcp/tools/*.rb")].sort.each do |path|
@@ -48,6 +50,7 @@ require_relative "nezha_cyber_bounty_mcp/mcp/logger"
 require_relative "nezha_cyber_bounty_mcp/mcp/server"
 
 require_relative "nezha_cyber_bounty_mcp/app"
+require_relative "nezha_cyber_bounty_mcp/cli"
 
 module NezhaCyberBountyMcp
   class << self

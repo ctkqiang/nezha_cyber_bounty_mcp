@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module NezhaCyberBountyMcp
-  # 组合根：把配置、保险库、授权范围、技能、报告、桥接服务与工具表装配在一起。
+  # 组合根：把配置、保险库、授权范围、技能、报告、目标引擎、桥接服务与工具表装配在一起。
   # 所有组件互相解耦，只依赖接口不依赖具体实现。
   class App
-    attr_reader :config, :vault, :scope, :skills, :reports, :dedupe, :bridge
+    attr_reader :config, :vault, :scope, :skills, :reports, :dedupe, :bridge, :goals
 
     def initialize(config: nil)
       @config = config || Config.new
@@ -14,6 +14,7 @@ module NezhaCyberBountyMcp
       @reports = Report::Store.new(config: @config)
       @dedupe = Report::Dedupe.new(reports: @reports)
       @bridge = BrowserBridge::Server.new(config: @config, vault: @vault, reports: @reports)
+      @goals = Goals::Engine.new(config: @config, app: self)
       @tools = Registry::ToolRegistry.new(self)
     end
 

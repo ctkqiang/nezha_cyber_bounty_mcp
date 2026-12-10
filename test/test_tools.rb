@@ -12,6 +12,8 @@ class TestTools < Minitest::Test
     skills_list skill_read skill_search pentest_plan
     report_draft report_validate report_preview report_export report_list
     dedupe_check cvss_calc submit_prepare submit_confirm submit_status
+    goal_create goal_list goal_status goal_next goal_advance goal_loop
+    goal_complete goal_block
   ].freeze
 
   def call(app, name, arguments = {})
