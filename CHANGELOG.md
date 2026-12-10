@@ -4,6 +4,35 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.4.0] - 2026-12-11
+
+### 新增
+
+- 导入 `hypnguyen1209/offensive-claude` 的 38 个 `SKILL.md` 中文逐句翻译
+  （MIT，上游提交 `7baa2fdea777f638a63b8a7071ef973881bdbfcc`）：
+  AD 攻击、AI Agent 红队、AI 安全、浏览器利用、CI/CD 供应链、云安全、
+  编码掌握、容器/K8s 逃逸、加密分析、EDR 规避、Engagement Flow、
+  Exploit 开发、事件响应、初始访问、键盘记录、恶意分析、移动、网络、
+  OPSEC、Linux/Windows 提权、侦察、红队运营、逆向、Scope/Finding/
+  Threat-Model 纪律、Shellcode、威胁狩猎、漏洞分析、Web 渗透、
+  Windows 边界/缓解、无线 RF 等。
+- 新增 `awesome/offensive-claude/**` 目录；每个文件保留 source/license/author
+  与文末来源声明；上游 references/scripts 未导入，文末给出 source 链接。
+- `THIRD_PARTY_NOTICES.md` 增加 offensive-claude MIT 署名与修改说明。
+
+### 变更
+
+- 技能总数 207 → 245（13 内置 + 194 awesome + 38 offensive-claude）。
+- README/doc 计数、技能分类、第三方声明同步更新。
+- 版本升至 1.4.0。
+
+### 质量
+
+- offensive-claude 38/38 通过结构 QA：标题/围栏/表格/链接/footer/元数据，
+  `problems=0`；
+- 全量 99 tests / 1551 assertions 通过；
+- 194/194 awesome 翻译 QA 保持不变。
+
 ## [1.3.0] - 2026-12-10
 
 ### 新增
