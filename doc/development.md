@@ -6,8 +6,8 @@
 lib/nezha_cyber_bounty_mcp/
 ├── mcp/                  # JSON-RPC 服务端、Logger、Prompts
 ├── cli/                  # 彩色 CLI 与 UI
-├── tools/                # 35 个工具，一文件一工具
-├── platforms/            # 16 家平台适配器
+├── tools/                # 41 个工具，一文件一工具
+├── platforms/            # 33 家平台适配器
 │   └── src/              # 企业 SRC
 ├── goals/                # 目标引擎
 ├── report/               # 报告构建/校验/存储/去重/CVSS/提交包
@@ -153,7 +153,7 @@ make check
 - 技能加载/嵌套/来源元数据/限流；
 - CVSS 官方向量；
 - 报告构建/七道门/去重/导出；
-- 35 个工具注册与关键流程；
+- 41 个工具注册与关键流程；
 - 桥接 HTTP/Bearer/Cookie/命令/回执；
 - MCP initialize/tools/resources/prompts/templates/logging；
 - Logger 颜色/级别/参数键/明文文件；

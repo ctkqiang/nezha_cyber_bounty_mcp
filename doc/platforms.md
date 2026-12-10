@@ -1,6 +1,6 @@
 # 平台矩阵
 
-共 16 家平台适配器，一平台一文件，注册表自动发现。
+共 33 家平台适配器，一平台一文件，注册表自动发现。
 
 | 标识 | 平台 | 类型 | 登录 | 提交 |
 | --- | --- | --- | --- | --- |
@@ -20,6 +20,23 @@
 | `netease` | 网易 NSRC | 企业 SRC | 手动 | 桥接填表 |
 | `oppo` | OPPO OSRC | 企业 SRC | 手动 | 桥接填表 |
 | `vivo` | vivo vSRC | 企业 SRC | 手动 | 桥接填表 |
+| `ctrip` | 携程 Ctrip SRC | 企业 SRC | 手动 | 桥接填表 |
+| `vip` | 唯品会 VIP SRC | 企业 SRC | 手动 | 桥接填表 |
+| `bilibili` | 哔哩哔哩 BILISRC | 企业 SRC | 手动 | 桥接填表 |
+| `weibo` | 微博 WSRC | 企业 SRC | 手动 | 桥接填表 |
+| `xiaohongshu` | 小红书 XHSRC | 企业 SRC | 手动 | 桥接填表 |
+| `pinduoduo` | 拼多多 PDD SRC | 企业 SRC | 手动 | 桥接填表 |
+| `honor` | 荣耀 HONOR SRC | 企业 SRC | 手动 | 桥接填表 |
+| `dji` | 大疆 DJI SRC | 企业 SRC | 手动 | 桥接填表 |
+| `lixiang` | 理想汽车 Li Auto SRC | 企业 SRC | 手动 | 桥接填表 |
+| `webank` | 微众银行 WeBank SRC | 企业 SRC | 手动 | 桥接填表 |
+| `futunn` | 富途 Futunn SRC | 企业 SRC | 手动 | 桥接填表 |
+| `eastmoney` | 东方财富 Eastmoney SRC | 企业 SRC | 手动 | 桥接填表 |
+| `beike` | 贝壳 Beike SRC | 企业 SRC | 手动 | 桥接填表 |
+| `58` | 58 同城 58 SRC | 企业 SRC | 手动 | 桥接填表 |
+| `sina` | 新浪 Sina SRC | 企业 SRC | 手动 | 桥接填表 |
+| `wps` | 金山办公 WPS SRC | 企业 SRC | 手动 | 桥接填表 |
+| `yonyou` | 用友 Yonyou SRC | 企业 SRC | 手动 | 桥接填表 |
 
 ## 为什么全部是手动登录
 

@@ -7,34 +7,39 @@
 </p>
 
 <p align="center">
-  <code>补天</code> · <code>CNVD</code> · <code>16 家 SRC</code> · <code>MCP stdio</code> · <code>Ruby 3.2+</code> · <code>BAN=DDoS</code>
+  <code>补天</code> · <code>CNVD</code> · <code>33 家 SRC</code> · <code>MCP stdio</code> · <code>Ruby 3.2+</code> · <code>BAN=DDoS</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml"><img src="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-red.svg" alt="version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-red.svg" alt="version"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
   <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-3.2%2B-CC342D.svg" alt="Ruby"></a>
   <a href="doc/mcp.md"><img src="https://img.shields.io/badge/MCP-stdio-8A2BE2.svg" alt="MCP"></a>
 </p>
 
-`nezha-cyber-bounty-mcp` 是面向 **补天 / CNVD / 腾讯 / 小米 / 快手等 16 家中国漏洞平台**
+`nezha-cyber-bounty-mcp` 是面向 **补天 / CNVD / 腾讯 / 小米 / 快手等 33 家中国漏洞平台**
 的授权安全测试工作台：授权登记、登录态同步、自动目标、技能驱动测试计划、
 中文报告、七道门校验、浏览器填表与提交回执，全部通过一个 MCP 服务端完成。
 
 - **纯 Ruby，零运行时依赖**：JSON-RPC stdio、AES-256-GCM、HTTP 桥接、CVSS、
   报告、目标引擎、CLI 全部用 Ruby 标准库实现；没有 Python，没有原生扩展。
-- **35 个解耦工具**：授权 3、平台 2、认证 4、桥接 3、守卫 1、技能 4、目标 8、
-  报告 7、提交 3。一文件一工具，统一入口做 BAN=DDoS 拦截与中文错误包装。
-- **16 家平台适配器**：补天、CNVD、腾讯 TSRC、小米 MiSRC、快手 KSRC、阿里 ASRC、
+- **41 个解耦工具**：授权 3、平台 2、认证 4、桥接 3、守卫 1、技能 4、侦察 5、
+  目标 8、报告 7、提交 3、自动化 1。一文件一工具，统一入口做 BAN=DDoS 拦截与中文错误包装。
+- **33 家平台适配器**：补天、CNVD、腾讯 TSRC、小米 MiSRC、快手 KSRC、阿里 ASRC、
   字节 ByteSRC、百度 BSRC、京东 JSRC、美团 MSRC、滴滴 DSRC、华为 SRC、360 SRC、
-  网易 NSRC、OPPO OSRC、vivo vSRC；新增平台只需一个文件。
+  网易 NSRC、OPPO OSRC、vivo vSRC，以及携程、B 站、小红书、拼多多、荣耀、大疆、
+  理想、微众、富途、东方财富、贝壳、58、新浪、金山、用友；新增平台只需一个文件。
 - **207 个技能**：13 个内置中文技能 + 194 个 `awesome-offensive-security-skills`
   中文逐句翻译（191 个 `SKILL.md` + 3 个共享参考），运行时从
   `lib/nezha_cyber_bounty_mcp/skills/**/*.md` 读取。
+- **FOFA + Censys 被动侦察**：只读 API 查询，API key 加密保存；不向目标发流量，
+  查询前受授权范围守卫约束。
 - **自动目标 + 循环工程**：`goal_create` 把一句目标拆成 10 个步骤；
   `goal_advance` 自动推进授权/登录态/技能计划/报告关联/校验/回执；
   `goal_loop` 循环直到完成或遇到必须人工确认的提交步骤。
+- **一键自动赏金**：`bounty_auto` / `auto` 自动创建或恢复目标、循环推进可判定步骤，
+  用中文返回进度、下一步动作与恢复提示；侦察、验证、报告内容与提交确认仍由人/Agent 完成。
 - **报告七道门**：授权范围、标题质量、复现步骤、影响证明、证据、CVSS 3.1、
   合规（BAN=DDoS）与本地去重；未通过不允许提交。
 - **加密保险库**：账号密码与浏览器 Cookie 使用 AES-256-GCM 本地加密，
@@ -61,8 +66,10 @@
 - [MCP 协议与能力](#mcp-协议与能力)
 - [快速开始](#快速开始)
 - [自动目标与循环工程](#自动目标与循环工程)
+- [一键自动赏金](#一键自动赏金)
 - [工具](#工具)
 - [技能库](#技能库)
+- [被动侦察：FOFA + Censys](#被动侦察fofa--censys)
 - [浏览器桥接与扩展](#浏览器桥接与扩展)
 - [彩色 CLI](#彩色-cli)
 - [日志与可观测性](#日志与可观测性)
@@ -209,14 +216,14 @@ ruby exe/nezha-cyber-bounty-mcp doctor
 ```sh
 ruby exe/nezha-cyber-bounty-mcp --no-color version
 ruby exe/nezha-cyber-bounty-mcp --no-color doctor
-bundle exec rake test        # 82 个用例
+bundle exec rake test        # 92 个用例
 ```
 
 ### 构建 gem
 
 ```sh
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.1.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.2.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -343,7 +350,7 @@ printf '%s\n' \
 - stdout：JSON-RPC（ndjson），每行一个合法 JSON；
 - stderr：彩色日志；
 - 初始化后应看到 `serverInfo.name=nezha-cyber-bounty-mcp`；
-- `tools/list` 返回 35 个工具。
+- `tools/list` 返回 41 个工具。
 
 ### 浏览器扩展
 
@@ -367,7 +374,7 @@ printf '%s\n' \
 
 ### 工具与体积
 
-- 35 个工具，`tools/list` 响应约 **16.9 KB**；
+- 41 个工具，`tools/list` 响应约 **20.5 KB**；
 - 没有作用域裁剪（scope）；所有工具一次性暴露，便于客户端发现；
 - 工具按域命名：`scope_*`、`auth_*`、`bridge_*`、`skill*`、`goal_*`、
   `report_*`、`submit_*`。
@@ -401,7 +408,7 @@ printf '%s\n' \
 | :--- | :--- |
 | `nezha://skills` | 技能索引 JSON |
 | `nezha://skills/{id}` | 技能 Markdown 正文（207 个） |
-| `nezha://platforms` | 16 家平台元数据 |
+| `nezha://platforms` | 33 家平台元数据 |
 | `nezha://scope` | 授权范围摘要 |
 | `nezha://reports` / `{id}` | 报告摘要 / Markdown 全文 |
 | `nezha://goals` / `{id}` | 目标列表 / 完整状态 |
@@ -417,6 +424,7 @@ printf '%s\n' \
 | `plan_pentest` | 指引读取技能目录并生成计划 |
 | `draft_report` | 按平台规范起草报告 |
 | `engineering_loop` | 目标循环：advance → action → complete |
+| `auto_bounty` | 一键中文自动赏金：创建/恢复目标并循环推进 |
 
 ### 日志与可观测性
 
@@ -458,8 +466,8 @@ ruby exe/nezha-cyber-bounty-mcp doctor
   保险库可读        正常  密钥文件
   授权范围          异常  未登记（先 scope_set）
   技能库            正常  207 个
-  平台适配器        正常  16 家
-  工具注册表        正常  35 个
+  平台适配器        正常  33 家
+  工具注册表        正常  41 个
   浏览器扩展        正常  extension/manifest.json
   桥接端口          正常  127.0.0.1:8720 可用
 ```
@@ -568,9 +576,71 @@ MCP 服务端不能自己调用 LLM 或浏览器，因此循环由调用方驱�
 
 ---
 
+## 一键自动赏金
+
+`bounty_auto` 把“创建目标 + 自动推进 + 中文状态”合成一个调用；CLI 对应 `auto`。
+
+### CLI
+
+```bash
+# 新建并自动推进
+nezha-cyber-bounty-mcp auto "对 example.com 完成授权测试并提交补天" \
+  --platform butian --asset example.com --target https://example.com
+
+# 恢复已有目标
+nezha-cyber-bounty-mcp auto G-20261210-AB12CD
+```
+
+### MCP
+
+```json
+bounty_auto(
+  objective="对 example.com 完成授权测试并提交补天",
+  platform="butian",
+  asset="example.com",
+  target_url="https://example.com",
+  mode="bounty",
+  max_iterations=8
+)
+```
+
+返回：
+
+```json
+{
+  "ok": true,
+  "chinese": true,
+  "goal_id": "G-20261210-AB12CD",
+  "status": "waiting",
+  "progress": { "done": 3, "total": 10, "percent": 30 },
+  "auto_completed": [
+    { "id": "s1", "title": "登记书面授权范围", "evidence": "授权有效：example.com" },
+    { "id": "s2", "title": "手动登录并同步登录态", "evidence": "已导入 butian 登录态" },
+    { "id": "s3", "title": "读取技能库并生成测试计划", "evidence": "已读取 207 个技能" }
+  ],
+  "next_action": {
+    "tool": "skill_read",
+    "reason": "该步骤需要人工或 Agent 执行",
+    "requires_human": true
+  },
+  "message": "已自动完成 3 个步骤；下一步「资产侦察与攻击面梳理」需要调用 skill_read。",
+  "resume": "执行 next_action.tool 后，调用 bounty_auto(goal_id=\"G-...\") 继续。"
+}
+```
+
+### 自动边界
+
+- 未登记授权时返回 `status=blocked` 与 `scope_set` 动作，**不会替你声明授权**；
+- 自动完成：授权检查、登录态检查、技能计划、报告关联、七道门校验、提交准备、回执；
+- 人工/Agent：侦察、漏洞验证、报告正文、`submit_confirm`；
+- `submit_confirm` 永远不会被自动调用；
+- 恢复时传 `goal_id` 即可继续，直到 `done=true` 或人工门。
+
+---
+
 ## 工具
 
-共 **35 个**，一文件一工具，统一入口做封禁检查与错误包装。
+共 **41 个**，一文件一工具，统一入口做封禁检查与错误包装。
 
 | 分组 | 工具 |
 | --- | --- |
@@ -580,9 +650,11 @@ MCP 服务端不能自己调用 LLM 或浏览器，因此循环由调用方驱�
 | 桥接 | `bridge_start` `bridge_status` `bridge_stop` |
 | 守卫 | `guard_check` |
 | 技能 | `skills_list` `skill_read` `skill_search` `pentest_plan` |
+| 侦察 | `fofa_search` `censys_search` `recon_auth_set` `recon_auth_status` `recon_auth_clear` |
 | 目标 | `goal_create` `goal_list` `goal_status` `goal_next` `goal_advance` `goal_loop` `goal_complete` `goal_block` |
 | 报告 | `report_draft` `report_validate` `report_preview` `report_export` `report_list` `dedupe_check` `cvss_calc` |
 | 提交 | `submit_prepare` `submit_confirm` `submit_status` |
+| 自动化 | `bounty_auto` |
 
 完整参数、示例与安全门见 [`doc/tools.md`](doc/tools.md)。
 
@@ -631,6 +703,71 @@ nezha-cyber-bounty-mcp skills --all
 ```
 
 详见 [`doc/skills.md`](doc/skills.md)。
+
+---
+
+## 被动侦察：FOFA + Censys
+
+两个只读资产搜索引擎，适合在授权范围内做攻击面梳理。**不会向目标发送流量**，
+查询只访问 FOFA/Censys API。
+
+### 凭据配置
+
+优先使用本地加密保险库（GUI 客户端不会继承 shell 环境变量）：
+
+```text
+recon_auth_set(provider="fofa", email="you@example.com", key="FOFA_KEY")
+recon_auth_set(provider="censys", token="PAT", org_id="ORG_ID", mode="platform")
+# 旧版 Censys 账号：
+recon_auth_set(provider="censys", id="API_ID", secret="API_SECRET", mode="legacy")
+```
+
+或使用环境变量：
+
+| 服务 | 环境变量 |
+| --- | --- |
+| FOFA | `FOFA_EMAIL` + `FOFA_KEY` |
+| Censys Platform | `CENSYS_API_TOKEN` + `CENSYS_ORG_ID` |
+| Censys Legacy | `CENSYS_API_ID` + `CENSYS_API_SECRET` |
+
+查看状态（只返回掩码）：
+
+```text
+recon_auth_status()
+```
+
+### FOFA 查询
+
+```text
+fofa_search(
+  query='domain="example.com" && port="443"',
+  size=50,
+  fields="host,ip,port,title,domain"
+)
+```
+
+### Censys 查询
+
+```text
+censys_search(
+  query="host.services.port: 443 and host.services.tls.certificates.subject_dn: example.com",
+  size=50,
+  kind="hosts"
+)
+```
+
+Censys 平台模式使用 `POST /v3/global/search/query`，Bearer PAT +
+`X-Organization-ID`；Legacy 模式使用 `GET /api/v2/hosts/search` Basic Auth。
+
+### 安全与边界
+
+- 查询前必须已登记书面授权（`scope_set`）；
+- 返回结果是**被动数据**，需人工核实资产归属与授权范围；
+- 不在日志中记录 API key/email；
+- 只读，不提供扫描、爆破或流量攻击；
+- 查询配额由 FOFA/Censys 账号决定，工具默认 `size=50`，最大 500/100。
+
+完整说明见 [`doc/recon.md`](doc/recon.md)。
 
 ---
 
@@ -699,7 +836,7 @@ nezha-cyber-bounty-mcp goal-loop G-20261210-AB12CD
 | `version` | 版本与规模 |
 | `doctor` | 环境诊断 |
 | `status` | 授权/保险库/桥接/报告/目标 |
-| `platforms` | 16 家平台 |
+| `platforms` | 33 家平台 |
 | `skills [查询]` | 技能库 |
 | `goals [状态]` | 目标列表 |
 | `goal-create` | 自动目标 |
@@ -717,7 +854,7 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 默认 **最大 verbosity（trace）**，输出到 stderr：
 
 ```text
-23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.1.0 传输=stdio 平台=16 技能=207 工具=35 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.2.0 传输=stdio 平台=33 技能=207 工具=41 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -749,7 +886,7 @@ NO_COLOR=1
 ```bash
 make            # 彩色帮助
 make install    # bundle install
-make test       # 82 个用例
+make test       # 92 个用例
 make check      # 语法 + 测试 + 扩展 JS
 make ci         # check + gem build
 make build      # gem build
@@ -774,8 +911,8 @@ make release    # 构建并提示发布
 lib/nezha_cyber_bounty_mcp/
 ├── mcp/                  # JSON-RPC、Logger、Prompts
 ├── cli/                  # 彩色 CLI 与 UI
-├── tools/                # 35 个工具
-├── platforms/            # 16 家平台（src/ 企业 SRC）
+├── tools/                # 41 个工具
+├── platforms/            # 33 家平台（src/ 企业 SRC）
 ├── goals/                # 目标引擎
 ├── report/               # 报告/校验/CVSS/去重/提交包
 ├── skills/               # 13 内置 + awesome/** 194 翻译
@@ -832,14 +969,14 @@ ruby -Ilib -Itest -e 'Dir["test/test_*.rb"].sort.each { |f| require File.expand_
 - 技能加载/嵌套/来源元数据/限流；
 - CVSS 3.1 官方向量；
 - 报告构建/七道门/去重/导出；
-- 35 个工具注册与完整流程；
+- 41 个工具注册与完整流程；
 - 桥接 HTTP/Bearer/Cookie/命令/回执；
 - MCP initialize/tools/resources/prompts/templates/logging；
 - Logger 颜色/级别/参数键/明文文件；
 - 目标引擎/循环/阻塞；
 - CLI 帮助/doctor/version/目标命令。
 
-当前：**82 runs / 1241 assertions / 0 failures**。
+当前：**92 runs / 1365 assertions / 0 failures**。
 
 ---
 
@@ -857,6 +994,7 @@ GitBook 结构见 [`doc/`](doc/)：
 - [报告](doc/report.md)
 - [平台](doc/platforms.md)
 - [技能](doc/skills.md)
+- [被动侦察](doc/recon.md)
 - [桥接](doc/bridge.md)
 - [日志](doc/logging.md)
 - [安全](doc/security.md)

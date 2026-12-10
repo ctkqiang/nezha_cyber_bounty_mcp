@@ -34,7 +34,7 @@
     "prompts": { "listChanged": false },
     "logging": {}
   },
-  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.1.0" },
+  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.2.0" },
   "instructions": "..."
 }
 ```
@@ -46,7 +46,7 @@
 | `initialize` | 协商版本、返回能力与中文 instructions |
 | `notifications/initialized` | 客户端就绪通知（只记录，不响应） |
 | `ping` | 心跳 |
-| `tools/list` | 35 个工具 |
+| `tools/list` | 41 个工具 |
 | `tools/call` | 调用工具 |
 | `resources/list` | 技能、平台、授权、报告、目标、桥接 |
 | `resources/templates/list` | `skills/{id}`、`reports/{id}`、`goals/{id}` |
@@ -73,7 +73,7 @@ JSON-RPC 错误码：
 | --- | --- |
 | `nezha://skills` | 技能索引 JSON |
 | `nezha://skills/{id}` | 技能 Markdown 正文 |
-| `nezha://platforms` | 16 家平台元数据 |
+| `nezha://platforms` | 33 家平台元数据 |
 | `nezha://scope` | 授权范围摘要 |
 | `nezha://reports` | 报告摘要列表 |
 | `nezha://reports/{id}` | 报告 Markdown |
@@ -89,6 +89,7 @@ JSON-RPC 错误码：
 | `plan_pentest` | 指引读取技能目录并生成计划 |
 | `draft_report` | 按平台规范起草报告 |
 | `engineering_loop` | 目标循环工程：advance → action → complete |
+| `auto_bounty` | 一键中文自动赏金：创建/恢复目标并循环推进 |
 
 ## 日志与 tracing
 

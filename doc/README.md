@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <code>MCP</code> · <code>Ruby 3.2+</code> · <code>补天</code> · <code>CNVD</code> · <code>16 家 SRC</code> · <code>BAN=DDoS</code>
+  <code>MCP</code> · <code>Ruby 3.2+</code> · <code>补天</code> · <code>CNVD</code> · <code>33 家 SRC</code> · <code>BAN=DDoS</code>
 </p>
 
 ---
@@ -38,6 +38,7 @@ stdio 服务端，把中国漏洞赏金流程拆成可组合的工具：
 | 写一份能过审的报告 | [报告与七道门](report.md) |
 | 补天/CNVD/SRC 差异 | [平台矩阵](platforms.md) |
 | 207 个技能怎么用 | [技能库](skills.md) |
+| FOFA / Censys 侦察 | [被动侦察](recon.md) |
 | 浏览器扩展 | [桥接与扩展](bridge.md) |
 | 日志/颜色/verbosity | [日志与可观测性](logging.md) |
 | 安全边界 | [安全与合规](security.md) |
@@ -61,9 +62,9 @@ OPPO OSRC、vivo vSRC。
 
 ## 版本
 
-- 当前版本：`1.1.0`
-- 工具：35 个
-- 平台：16 家
+- 当前版本：`1.2.0`
+- 工具：41 个
+- 平台：33 家
 - 技能：207 个（13 内置 + 194 上游翻译）
-- 测试：82 个用例
+- 测试：92 个用例
 - 许可证：MIT；第三方内容见 [第三方内容](third-party.md)

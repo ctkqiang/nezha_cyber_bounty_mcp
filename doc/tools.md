@@ -1,6 +1,6 @@
 # 工具参考
 
-当前共 **35 个工具**，按职责分域命名。所有工具：
+当前共 **41 个工具**，按职责分域命名。所有工具：
 
 - 受 `BAN=DDoS` 入口守卫；
 - 业务错误以 `isError=true` + 中文文本返回；
@@ -32,7 +32,7 @@ scope_set(statement="我确认已获得目标所有者的书面授权",
 
 | 工具 | 作用 |
 | --- | --- |
-| `platform_list` | 查看 16 家平台及登录/提交方式 |
+| `platform_list` | 查看 33 家平台及登录/提交方式 |
 | `platform_info` | 单个平台的完整元数据、表单字段与注意事项 |
 
 ## 认证（4）
@@ -99,6 +99,26 @@ goal_create(
 ```
 
 详见[目标引擎与循环工程](goals.md)。
+
+## 侦察（5）
+
+| 工具 | 作用 | 关键参数 |
+| --- | --- | --- |
+| `fofa_search` | FOFA 被动资产搜索（只读） | `query`、`size`、`fields` |
+| `censys_search` | Censys 被动资产搜索（只读） | `query`、`size`、`kind` |
+| `recon_auth_set` | 加密保存 FOFA/Censys 凭据 | `provider`、`email/key` 或 `token/org_id` |
+| `recon_auth_status` | 查看掩码与来源 | — |
+| `recon_auth_clear` | 清除凭据 | `provider` |
+
+查询前必须已登记授权；不会向目标发送流量。详见[被动侦察](recon.md)。
+
+## 自动化（1）
+
+| 工具 | 作用 |
+| --- | --- |
+| `bounty_auto` | 一键创建/恢复目标并循环推进，中文返回进度与下一步 |
+
+`bounty_auto` 不会自动提交；`submit_confirm` 仍需用户确认。
 
 ## 报告（7）
 

@@ -11,6 +11,7 @@
 - [报告与七道门](report.md)
 - [平台矩阵](platforms.md)
 - [技能库](skills.md)
+- [被动侦察：FOFA + Censys](recon.md)
 - [浏览器桥接与扩展](bridge.md)
 - [日志与可观测性](logging.md)
 - [安全与合规](security.md)
