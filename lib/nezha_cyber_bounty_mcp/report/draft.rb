@@ -24,7 +24,42 @@ module NezhaCyberBountyMcp
         section(lines, "漏洞影响", data["impact"])
         section(lines, "修复建议", data["remediation"])
         section(lines, "证据", data["evidence"])
+        frameworks_section(lines, data["frameworks"])
         lines.join("\n")
+      end
+
+      def frameworks_section(lines, frameworks)
+        return if frameworks.nil? || !frameworks.is_a?(Hash) || frameworks.empty?
+
+        lines << ""
+        lines << "## 安全框架映射"
+        lines << ""
+        if (mitre = frameworks["mitre"]).is_a?(Hash)
+          tactics = Array(mitre["tactics"]).map { |item| "#{item['id']} #{item['name']}" }.join("、")
+          techniques = Array(mitre["techniques"]).map { |item| "#{item['id']} #{item['name']}" }.join("、")
+          lines << "**MITRE ATT&CK**：#{techniques}"
+          lines << "" << "战术：#{tactics}" unless tactics.empty?
+          lines << ""
+        end
+        if (stride = frameworks["stride"]).is_a?(Array)
+          lines << "**STRIDE**：#{stride.map { |item| item['name'] }.join('、')}"
+          lines << ""
+        end
+        if (pasta = frameworks["pasta"]).is_a?(Array)
+          lines << "**PASTA**：#{pasta.map { |item| "阶段 #{item['stage']} #{item['name']}" }.join('；')}"
+          lines << ""
+        end
+        if (owasp = frameworks["owasp"]).is_a?(Hash)
+          items = Array(owasp["items"]).map { |item| "#{item['id']} #{item['name']}" }.join("、")
+          lines << "**OWASP Top 10 2021**：#{items}"
+          lines << ""
+        end
+        if (nist = frameworks["nist"]).is_a?(Hash)
+          csf = Array(nist["csf"]).map { |item| "#{item['id']} #{item['name']}" }.join("、")
+          lines << "**NIST CSF 2.0**：#{csf}"
+          lines << "**NIST SP 800-115**：#{Array(nist['sp_800_115']).join('、')}"
+          lines << ""
+        end
       end
 
       def email(data)
@@ -73,7 +108,7 @@ module NezhaCyberBountyMcp
       ALLOWED_KEYS = %w[
         id platform platform_display asset target_url title vuln_class severity
         cvss_vector cvss_score summary steps impact remediation evidence
-        skill_ids fingerprint status submission commands created_at updated_at
+        skill_ids fingerprint status submission commands frameworks created_at updated_at
       ].freeze
 
       attr_reader :data

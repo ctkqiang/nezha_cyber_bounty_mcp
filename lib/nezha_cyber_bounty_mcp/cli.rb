@@ -12,8 +12,9 @@ module NezhaCyberBountyMcp
       ["mcp / serve", "启动 MCP stdio 服务端（默认命令）"],
       ["doctor", "环境诊断：Ruby、目录、保险库、授权、桥接、扩展"],
       ["status", "授权、登录态、报告、目标与桥接概览"],
-      ["platforms", "查看 16 家中国平台矩阵"],
+      ["platforms", "查看 33 家中国平台矩阵"],
       ["skills [查询]", "浏览/搜索技能库（--all 显示全部，--limit N）"],
+      ["frameworks [类别]", "查看安全框架目录或漏洞类型映射"],
       ["goals [状态]", "目标列表（active/done/blocked）"],
       ["goal-create", "自动设定目标并拆解步骤"],
       ["goal-next [id]", "只读查看下一步动作"],
@@ -40,6 +41,7 @@ module NezhaCyberBountyMcp
       when "status" then status
       when "platforms" then platforms
       when "skills" then skills(args)
+      when "frameworks" then frameworks(args)
       when "goals" then goals(args)
       when "goal-create" then goal_create(args)
       when "goal-next" then goal_next(args.first)
@@ -119,6 +121,11 @@ module NezhaCyberBountyMcp
         UI.say "  用法：nezha-cyber-bounty-mcp mcp"
         UI.say "  stdout 只输出 JSON-RPC；日志、彩色事件与错误全部走 stderr。"
         UI.say "  客户端配置见 doc/installation.md 或 README 的「MCP 客户端」章节。"
+      when "frameworks"
+        UI.section("frameworks", "安全框架")
+        UI.say "  frameworks                 列出全部漏洞类别"
+        UI.say "  frameworks sqli            查看 SQLi 的 MITRE/STRIDE/PASTA/OWASP/NIST 映射"
+        UI.say "  MCP 工具：framework_map / threat_model / report_enrich。"
       when "doctor"
         UI.section("doctor", "环境诊断")
         UI.say "  检查 Ruby 版本、运行目录、保险库、授权范围、技能/平台/工具、"
@@ -199,7 +206,7 @@ module NezhaCyberBountyMcp
       checks << check("技能库", skills_count.positive?, "#{skills_count} 个（#{app.config.skills_dir}）", critical: false)
 
       checks << check("平台适配器", Platforms::Registry.size >= 33, "#{Platforms::Registry.size} 家", critical: false)
-      checks << check("工具注册表", app.tools.names.size >= 41, "#{app.tools.names.size} 个", critical: false)
+      checks << check("工具注册表", app.tools.names.size >= 44, "#{app.tools.names.size} 个", critical: false)
 
       extension = File.expand_path("../../extension/manifest.json", __dir__)
       checks << check("浏览器扩展", File.exist?(extension), extension, critical: false)
@@ -302,6 +309,25 @@ module NezhaCyberBountyMcp
       UI.table(["id", "标题", "平台"], rows, max_width: 120)
       UI.info("显示 #{shown.size}/#{entries.size}；更多用 --all 或 --limit N。") if shown.size < entries.size
       UI.info("读取：MCP 工具 skill_read(id=...)；计划：pentest_plan。")
+      0
+    end
+
+    def frameworks(args)
+      mapper = Frameworks::Mapper.new
+      vuln_class = args.first.to_s.strip
+
+      if vuln_class.empty?
+        UI.section("安全框架", "MITRE ATT&CK / STRIDE / PASTA / OWASP Top 10 2021 / NIST")
+        UI.table(["漏洞类别", "说明", "示例别名"], mapper.list.map { |item| [item["id"], item["display"], Array(item["aliases"]).first(2).join("、")] })
+        UI.info("用法：nezha-cyber-bounty-mcp frameworks sqli")
+        return 0
+      end
+
+      mapped = mapper.map(vuln_class)
+      raise ToolError, "未找到框架映射：#{vuln_class}" unless mapped
+
+      UI.section("框架映射", mapped["display"])
+      puts JSON.pretty_generate(mapped["frameworks"])
       0
     end
 

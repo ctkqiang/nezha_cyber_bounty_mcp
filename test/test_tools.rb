@@ -15,7 +15,7 @@ class TestTools < Minitest::Test
     goal_create goal_list goal_status goal_next goal_advance goal_loop
     goal_complete goal_block
     fofa_search censys_search recon_auth_set recon_auth_status recon_auth_clear
-    bounty_auto
+    bounty_auto framework_map threat_model report_enrich
   ].freeze
 
   def call(app, name, arguments = {})

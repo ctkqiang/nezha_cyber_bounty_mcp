@@ -35,6 +35,8 @@ module NezhaCyberBountyMcp
           target_url: input["target_url"],
           parameter: input["parameter"]
         )
+        mapped = Frameworks::Mapper.new.map(input["vuln_class"], frameworks: input["frameworks"]) ||
+                 Frameworks::Mapper.new.map("generic")
 
         draft = Draft.new(
           "id" => @reports.next_id,
@@ -53,6 +55,7 @@ module NezhaCyberBountyMcp
           "remediation" => input["remediation"].to_s.strip.empty? ? "建议按最小权限与输入校验原则修复，并在修复后回归验证。" : input["remediation"].to_s.strip,
           "evidence" => input["evidence"].to_s.strip,
           "skill_ids" => related.map { |skill| skill["id"] },
+          "frameworks" => mapped ? mapped["frameworks"] : nil,
           "fingerprint" => fingerprint,
           "status" => "drafted"
         ).to_h

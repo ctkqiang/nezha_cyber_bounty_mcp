@@ -110,4 +110,16 @@ class TestCli < Minitest::Test
       assert_includes output, "scope_set"
     end
   end
+
+  def test_frameworks_command
+    with_cli_home do
+      catalog = capture { NezhaCyberBountyMcp::CLI.run(["frameworks"]) }
+      assert_includes catalog, "安全框架"
+      assert_includes catalog, "sqli"
+
+      mapped = capture { NezhaCyberBountyMcp::CLI.run(["frameworks", "sqli"]) }
+      assert_includes mapped, "T1190"
+      assert_includes mapped, "A03"
+    end
+  end
 end

@@ -21,7 +21,8 @@ module NezhaCyberBountyMcp
             "remediation" => Schema.string("修复建议（可留空，默认给出通用建议）"),
             "evidence" => Schema.string("证据说明（请求记录、截图、日志；禁止 TODO）"),
             "parameter" => Schema.string("可选：涉及的参数名，用于去重指纹"),
-            "goal_id" => Schema.string("可选：关联目标编号，创建后自动挂到该目标")
+            "goal_id" => Schema.string("可选：关联目标编号，创建后自动挂到该目标"),
+            "frameworks" => Schema.array("可选：要包含的安全框架", items: { "type" => "string" }, default: %w[mitre stride pasta owasp nist])
           },
           required: %w[platform asset title vuln_class summary steps impact]
         )
