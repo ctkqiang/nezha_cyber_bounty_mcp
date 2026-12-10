@@ -49,7 +49,7 @@ printf '%s\n' \
 
 ```bash
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.6.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.7.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
@@ -105,8 +105,9 @@ gem 会打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`�
 
 扩展在 `extension/`，安装步骤见[浏览器桥接与扩展](bridge.md)。
 
-> MCP 启动时会在 stderr 打印可直接复制的客户端配置块（含当前 Ruby/exe 路径、
-> `NEZHA_HOME` 与日志级别），可用 `NEZHA_PRINT_CONFIG=0` 关闭。
+> MCP 启动时会在 stderr 输出单行客户端配置，并默认复制 Claude Desktop 配置到
+> 剪贴板（含当前 Ruby/exe 路径、`NEZHA_HOME` 与日志级别）。可用
+> `NEZHA_PRINT_CONFIG=0` 关闭日志，`NEZHA_COPY_CONFIG=off` 关闭复制。
 
 ## 环境变量
 
@@ -119,7 +120,8 @@ gem 会打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`�
 | `NEZHA_VAULT_PASSPHRASE` | 未设置 | 设置后用 PBKDF2 派生保险库密钥 |
 | `NEZHA_LOG_LEVEL` | `trace` | `trace/debug/info/notice/warning/error` |
 | `NEZHA_LOG_COLOR` | `auto` | `auto/always/never`；`NO_COLOR=1` 亦可关闭 |
-| `NEZHA_PRINT_CONFIG` | `1` | 启动时打印可复制客户端配置；`0/false/no/off` 关闭 |
+| `NEZHA_PRINT_CONFIG` | `1` | 启动时打印客户端配置；`0/false/no/off` 关闭 |
+| `NEZHA_COPY_CONFIG` | `claude` | 自动复制 `claude`/`opencode`/`off` |
 | `NEZHA_LOG_PAYLOAD` | `full` | 完整请求/响应体；`off/summary` 关闭完整体 |
 | `NEZHA_LOG_PAYLOAD_MAX` | `262144` | 单条 payload 最大字节，超出截断 |
 | `NEZHA_COLOR` | `auto` | CLI 颜色策略 |
@@ -150,7 +152,7 @@ bundle install
 bundle exec rake test
 ```
 
-运行时数据兼容 1.0.0 → 1.6.0；新增的 `goals.json` 会自动创建。升级前建议备份
+运行时数据兼容 1.0.0 → 1.7.0；新增的 `goals.json` 会自动创建。升级前建议备份
 `~/.nezha-cyber-bounty-mcp/`。
 
 ## 卸载

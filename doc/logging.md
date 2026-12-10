@@ -5,7 +5,7 @@
 MCP 日志默认 `trace`（最大），输出到 **stderr**：
 
 ```text
-23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.6.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [stdio         ] START    nezha-cyber-bounty-mcp v1.7.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 技能目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -15,32 +15,22 @@ MCP 日志默认 `trace`（最大），输出到 **stderr**：
 
 ## 启动时客户端配置
 
-MCP 启动时默认在 stderr 打印两段可复制配置，位于：
+MCP 启动时默认输出**单行** logger 风格的配置，并复制到剪贴板：
 
 ```text
------ BEGIN NEZHA MCP CONFIG -----
-{
-  "mcpServers": {
-    "nezha-cyber-bounty": {
-      "command": "/opt/homebrew/opt/ruby/bin/ruby",
-      "args": ["/path/exe/nezha-cyber-bounty-mcp", "mcp"],
-      "env": {
-        "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp",
-        "NEZHA_LOG_LEVEL": "trace"
-      }
-    }
-  }
-}
------ END NEZHA MCP CONFIG -----
+00:06:42.252 pid:50178 [stdio] CONFIG   已复制 Claude Desktop 配置到剪贴板 {"mcpServers":{"nezha-cyber-bounty":{"command":"/opt/homebrew/opt/ruby/bin/ruby","args":["/path/exe/nezha-cyber-bounty-mcp","mcp"],"env":{"NEZHA_HOME":"/Users/you/.nezha-cyber-bounty-mcp","NEZHA_LOG_LEVEL":"trace"}}}}
+00:06:42.252 pid:50178 [stdio] CONFIG   客户端配置（Claude Desktop / Cursor / Gemini / VS Code） {"mcpServers":{...}}
+00:06:42.252 pid:50178 [stdio] CONFIG   OpenCode 配置（mcp 字段） {"mcp":{"nezha-cyber-bounty":{...}}}
 ```
 
-第二段是 OpenCode 的 `mcp` 字段格式。JSON 行不带时间戳/pid，直接复制
-BEGIN/END 之间的内容即可。
-
+- 单行 JSON，可直接选中复制；不再使用 BEGIN/END 多行块；
+- 默认复制 Claude Desktop 配置；
+- `NEZHA_COPY_CONFIG=claude`（默认）/`opencode`/`off`；
+- 剪贴板：macOS `pbcopy`、Wayland `wl-copy`、X11 `xclip`/`xsel`、
+  Windows `clip`；不可用时只记录 TRACE，不影响启动；
 - 只包含 Ruby/exe 路径、`NEZHA_HOME`、日志级别，不含密码/Cookie/API key；
-- 配置块同时写入 `mcp.log` 明文；
-- 关闭：`NEZHA_PRINT_CONFIG=0`；
-- 配置块只走 stderr，stdout 仍只有 JSON-RPC。
+- 关闭日志：`NEZHA_PRINT_CONFIG=0`；关闭复制：`NEZHA_COPY_CONFIG=off`；
+- 配置只走 stderr，stdout 仍只有 JSON-RPC。
 
 ## 完整交互日志
 

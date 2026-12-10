@@ -34,7 +34,7 @@
     "prompts": { "listChanged": false },
     "logging": {}
   },
-  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.6.0" },
+  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.7.0" },
   "instructions": "..."
 }
 ```
@@ -107,9 +107,10 @@ JSON-RPC 错误码：
 降低 verbosity。日志只记录方法名、工具名、参数**键**、大小、耗时与错误，
 不会记录参数值、密码、Cookie 或 token。
 
-启动时默认在 stderr 打印两段可复制的 `CONFIG` JSON（Claude/Cursor/Gemini +
-OpenCode），JSON 行不带日志前缀；`NEZHA_PRINT_CONFIG=0` 可关闭。
-配置只包含运行路径、`NEZHA_HOME` 与日志级别，不含凭证。
+启动时默认输出单行 `CONFIG` 日志（Claude/Cursor/Gemini + OpenCode），
+并默认把 Claude Desktop 配置复制到剪贴板；`NEZHA_PRINT_CONFIG=0` 关闭日志，
+`NEZHA_COPY_CONFIG=off` 关闭复制。配置只包含运行路径、`NEZHA_HOME` 与
+日志级别，不含凭证。
 
 默认 `NEZHA_LOG_PAYLOAD=full` 会记录完整请求体/响应体（敏感字段
 `[REDACTED]`），`NEZHA_LOG_PAYLOAD=off` 可关闭；`INIT` 记录客户端
