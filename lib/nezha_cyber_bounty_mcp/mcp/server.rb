@@ -216,7 +216,7 @@ module NezhaCyberBountyMcp
 
       def instructions
         <<~TEXT
-          哪吒网络安全赏金 MCP（中国平台版）。支持补天、CNVD、腾讯/小米/快手等企业 SRC。
+          哪吒网络安全渗透MCP（中国平台版）。支持补天、CNVD、腾讯/小米/快手等企业 SRC。
 
           工作流：
           1. scope_set 登记书面授权范围（必须包含授权确认语句）；

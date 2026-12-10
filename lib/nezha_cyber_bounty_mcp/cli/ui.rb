@@ -46,7 +46,7 @@ module NezhaCyberBountyMcp
         BANNER.each_with_index do |line, index|
           puts paint(line, index.even? ? :bright_red : :bright_white, bold: true)
         end
-        puts paint("  哪吒赏金 MCP · 中国平台 · 补天 / CNVD / 16 家 SRC · BAN=DDoS", :bright_cyan)
+        puts paint("  哪吒网络安全渗透MCP · 中国平台 · 补天 / CNVD / 16 家 SRC · BAN=DDoS", :bright_cyan)
         puts paint("  v#{version} · Ruby #{RUBY_VERSION} · #{RUBY_PLATFORM}", :gray)
         puts ""
       end

@@ -1,4 +1,4 @@
-/* 哪吒赏金提交助手 —— 与本地 MCP 桥接通信的 MV3 service worker。 */
+/* 哪吒网络安全渗透MCP 提交助手 —— 与本地 MCP 桥接通信的 MV3 service worker。 */
 
 const DEFAULTS = {
   endpoint: "http://127.0.0.1:8720",

@@ -41,7 +41,7 @@ class TestCli < Minitest::Test
   def test_help_contains_commands_and_no_color_is_plain
     ENV["NO_COLOR"] = "1"
     output = capture { NezhaCyberBountyMcp::CLI.run(["help"]) }
-    assert_includes output, "哪吒赏金"
+    assert_includes output, "哪吒网络安全渗透MCP"
     assert_includes output, "goal-create"
     assert_includes output, "goal-loop"
     assert_includes output, "MCP stdio"

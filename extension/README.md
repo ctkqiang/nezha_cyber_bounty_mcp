@@ -1,4 +1,4 @@
-# 哪吒赏金提交助手（浏览器扩展）
+# 哪吒网络安全渗透MCP 提交助手（浏览器扩展）
 
 与 `nezha-cyber-bounty-mcp` 的本地桥接服务配合使用，支持 Chrome / Edge（Manifest V3）。
 

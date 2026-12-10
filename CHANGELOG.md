@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- 品牌统一为「哪吒网络安全渗透MCP」（CLI 横幅、文档、扩展、Logo 元数据、MCP instructions）。
+
 ## [1.1.0] - 2026-12-10
 
 ### 新增

@@ -1,4 +1,4 @@
-# 哪吒赏金 MCP · Makefile
+# 哪吒网络安全渗透MCP · Makefile
 # 颜色、常用开发命令与自检入口。所有目标都可用 `make <target>` 调用。
 
 SHELL := /bin/bash
@@ -40,7 +40,7 @@ C_WHITE := $(ESC)[97m
 endif
 
 define banner
-	@printf '\n$(C_BOLD)$(C_RED)  哪吒赏金 MCP$(C_RESET) $(C_DIM)·$(C_RESET) $(C_CYAN)补天 / CNVD / 16 家 SRC$(C_RESET) $(C_DIM)·$(C_RESET) $(C_YELLOW)BAN=DDoS$(C_RESET)\n'
+	@printf '\n$(C_BOLD)$(C_RED)  哪吒网络安全渗透MCP$(C_RESET) $(C_DIM)·$(C_RESET) $(C_CYAN)补天 / CNVD / 16 家 SRC$(C_RESET) $(C_DIM)·$(C_RESET) $(C_YELLOW)BAN=DDoS$(C_RESET)\n'
 	@printf '  $(C_DIM)v$(VERSION) · Ruby $(shell $(RUBY) -e 'print RUBY_VERSION') · %s 平台 · %s 工具 · %s 技能$(C_RESET)\n\n' '$(PLATFORMS)' '$(TOOLS)' '$(SKILLS)'
 endef
 

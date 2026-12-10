@@ -1,9 +1,9 @@
 # nezha-cyber-bounty-mcp
 
-> **简体中文** · 面向中国漏洞赏金平台的授权测试 MCP
+> **哪吒网络安全渗透MCP** · 简体中文 · 面向中国漏洞赏金平台的授权测试工作台
 
 <p align="center">
-  <img src="assets/logo.svg" alt="哪吒赏金 MCP" width="150">
+  <img src="assets/logo.svg" alt="哪吒网络安全渗透MCP" width="150">
 </p>
 
 <p align="center">

@@ -70,7 +70,7 @@ module NezhaCyberBountyMcp
 
     def start_mcp
       if $stderr.tty?
-        $stderr.puts(UI.paint("哪吒赏金 MCP 已启动（stdio）· 日志走 stderr · Ctrl-C 退出", :gray))
+        $stderr.puts(UI.paint("哪吒网络安全渗透MCP 已启动（stdio）· 日志走 stderr · Ctrl-C 退出", :gray))
       end
       MCP::Server.new.start
       0

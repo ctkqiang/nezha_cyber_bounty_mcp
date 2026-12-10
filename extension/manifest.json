@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "哪吒赏金提交助手",
+  "name": "哪吒网络安全渗透MCP 提交助手",
   "version": "1.0.0",
   "description": "与 nezha-cyber-bounty-mcp 本地桥接配合：同步补天/CNVD/SRC 登录态、自动填充漏洞提交表单并回传回执。",
   "permissions": ["storage", "tabs", "scripting", "cookies", "alarms"],
@@ -37,6 +37,6 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "哪吒赏金提交助手"
+    "default_title": "哪吒网络安全渗透MCP 提交助手"
   }
 }
