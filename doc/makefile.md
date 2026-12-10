@@ -15,6 +15,7 @@ make doctor
 | --- | --- |
 | `help` | 彩色帮助（默认） |
 | `install` | `bundle install` |
+| `setup` | 一键安装：依赖 + 环境诊断 |
 | `test` | `bundle exec rake test` |
 | `syntax` | 编译所有 Ruby 文件，检查语法 |
 | `check` | 语法 + 测试 + 扩展 JS 语法（有 node 时） |

@@ -56,13 +56,14 @@ define warn
 	@printf '$(C_YELLOW)▲$(C_RESET) %s\n' '$(1)'
 endef
 
-.PHONY: help install test syntax check build run mcp cli doctor status platforms skills goals docs-check clean release ci all
+.PHONY: help install setup test syntax check build run mcp cli doctor status platforms skills goals docs-check clean release ci all
 
 help: ## 显示本帮助
 	$(call banner)
 	@printf '$(C_BOLD)用法$(C_RESET)\n  make $(C_CYAN)<target>$(C_RESET)\n\n'
 	@printf '$(C_BOLD)开发$(C_RESET)\n'
 	@printf '  $(C_GREEN)install$(C_RESET)       安装依赖（bundle install）\n'
+	@printf '  $(C_GREEN)setup$(C_RESET)         一键安装：依赖 + 环境诊断\n'
 	@printf '  $(C_GREEN)test$(C_RESET)          运行 minitest 全量测试\n'
 	@printf '  $(C_GREEN)syntax$(C_RESET)        检查所有 Ruby 文件语法\n'
 	@printf '  $(C_GREEN)check$(C_RESET)         语法 + 测试 + JS 语法（有 node 时）\n'
@@ -86,6 +87,11 @@ install: ## 安装依赖
 	$(call step,安装依赖)
 	$(BUNDLE) install
 	$(call ok,依赖安装完成)
+
+setup: install ## 一键安装：依赖 + 环境诊断
+	$(call step,环境诊断)
+	$(RUBY) $(EXE) doctor
+	$(call ok,安装完成。下一步：make mcp，或查看 README 的「多客户端 MCP 安装」)
 
 test: ## 运行测试
 	$(call step,运行 minitest)

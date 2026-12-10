@@ -54,8 +54,11 @@
 ## 目录
 
 - [特性](#特性)
-- [安装](#安装)
-- [MCP 客户端](#mcp-客户端)
+- [运行环境要求](#运行环境要求)
+- [中国大陆网络环境配置指南](#中国大陆网络环境配置指南)
+- [极简跨平台安装](#极简跨平台安装)
+- [多客户端 MCP 安装](#多客户端-mcp-安装)
+- [MCP 协议与能力](#mcp-协议与能力)
 - [快速开始](#快速开始)
 - [自动目标与循环工程](#自动目标与循环工程)
 - [工具](#工具)
@@ -107,22 +110,111 @@
 
 ---
 
-## 安装
+## 运行环境要求
 
-### 从源码（推荐）
+- **Ruby 3.2+**（已在 Ruby 3.2 ~ 4.0 验证；无 C 扩展，运行时零 gem 依赖）
+- **Bundler 2.4+**：仅开发/测试需要；直接运行 `exe/nezha-cyber-bounty-mcp` 不依赖 Bundler
+- **Git + Make**：推荐；Windows 无 Make 时可用 PowerShell 命令替代
+- **Chrome / Edge**：可选；用于浏览器扩展同步登录态与填表
+- **Node.js**：可选；仅用于扩展 JS 语法检查
+- **书面授权**：对目标平台的测试授权（不是 API Token）
+- **不需要** HackerOne API Token、API 账号或 `.env` 文件；登录态由浏览器手动登录后
+  经扩展同步到本地 AES-256-GCM 保险库
 
-```bash
+---
+
+## 中国大陆网络环境配置指南
+
+如果你在中国大陆使用本工具，推荐按以下方式安装 Ruby 与开发依赖，避免海外源超时。
+
+### 1. 国内安装 Ruby 3.2+
+
+| 平台 | 国内推荐安装方式 |
+| :--- | :--- |
+| **macOS（Homebrew / rbenv）** | 配置清华 TUNA / 中科大 USTC Homebrew 镜像后安装 `ruby` 或 `rbenv`/`rvm`/`asdf`：<br>`export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"`<br>`export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"`<br>`brew install ruby`<br>*源码编译提示*：使用 `rbenv`/`ruby-build` 从源码编译 Ruby 时，可设置 `RUBY_BUILD_MIRROR_URL="https://cache.ruby-china.com/pub/ruby/"`（或阿里云镜像）替代 `cache.ruby-lang.org`。 |
+| **Linux（Ubuntu / Debian / CentOS）** | 将 `apt`/`yum`/`dnf` 切换至 **阿里云 / 腾讯云 / 清华 TUNA** 软件源后直接安装：`sudo apt-get update && sudo apt-get install -y ruby make git` |
+| **Termux（Android）** | 先执行 `termux-change-repo` 选择 **清华大学 (TUNA) / 北外 (BFSU) / 中科大 (USTC)** 镜像，再运行 `pkg update && pkg install ruby make git` |
+| **Windows** | 使用 **RubyInstaller**（3.3+）或 `winget install RubyInstallerTeam.Ruby.3.3`（下载安装包或 MSYS2 组件时可结合国内镜像或加速通道） |
+
+### 2. 配置 RubyGems 与 Bundler 国内镜像（仅开发/测试可选）
+
+> 本项目运行时 **零外部 Gem 依赖**，`Gemfile` 只包含 `irb`、`rake`、`minitest` 等
+> 开发/测试依赖。克隆仓库后可直接运行；只有执行 `bundle install` 时才需要镜像。
+
+```sh
+# 切换 RubyGems 源并校验仅保留 Ruby China
+gem sources --add https://gems.ruby-china.com/ --remove https://rubygems.org/
+gem sources -l
+
+# 配置 Bundler 镜像（加速 bundle install）
+bundle config mirror.https://rubygems.org https://gems.ruby-china.com
+```
+
+### 3. 代理与网络说明
+
+- 本 MCP **不访问 HackerOne、OpenAI 或任何境外 API**；除本地浏览器桥接
+  （`127.0.0.1`）外，服务端不发起外联请求。
+- 因此 **不需要设置 `http_proxy`/`https_proxy`**；桥接固定回环地址，不会走代理。
+- 浏览器手动登录补天/CNVD/SRC 时，代理由你的浏览器自行决定，与 MCP 无关。
+- 如果 `bundle install` 慢，使用上面的 Ruby China 镜像即可；运行时仍然零依赖。
+
+### 4. 合规与部署提醒
+
+- 本项目默认通过 **stdio** 或 **127.0.0.1 回环**运行，不对外提供公网 Web 服务；
+  本地回环运行不需要 ICP 备案。
+- 如果你把任何 Web 界面/HTTP 服务通过公网域名部署在中国大陆，按中国互联网管理
+  规定需提前完成域名 **ICP 备案**。
+- 仅对已获得书面授权的目标使用；禁止 DDoS/压测/流量攻击。
+
+---
+
+## 极简跨平台安装
+
+两条命令完成安装与环境体检：
+
+```sh
+git clone https://github.com/ctkqiang/nezha_cyber_bounty_mcp.git
+cd nezha_cyber_bounty_mcp
+make setup
+```
+
+`make setup` 会执行：
+
+1. `bundle install`（仅开发/测试依赖）；
+2. 彩色 `doctor` 离线体检；
+3. 提示下一步 MCP 客户端配置。
+
+**无需 API Token，无需 `.env`**。运行时状态保存在：
+
+```text
+~/.nezha-cyber-bounty-mcp/
+├── vault.json      # AES-256-GCM 凭证/登录态
+├── scope.json      # 书面授权范围
+├── goals.json      # 自动目标
+├── reports/        # 报告
+└── mcp.log         # 审计日志
+```
+
+Windows PowerShell / CMD（无 `make` 时）：
+
+```powershell
 git clone https://github.com/ctkqiang/nezha_cyber_bounty_mcp.git
 cd nezha_cyber_bounty_mcp
 bundle install
-bundle exec rake test        # 82 个用例
+ruby exe/nezha-cyber-bounty-mcp doctor
+```
+
+验证：
+
+```sh
 ruby exe/nezha-cyber-bounty-mcp --no-color version
 ruby exe/nezha-cyber-bounty-mcp --no-color doctor
+bundle exec rake test        # 82 个用例
 ```
 
 ### 构建 gem
 
-```bash
+```sh
 gem build nezha_cyber_bounty_mcp.gemspec
 gem install ./nezha_cyber_bounty_mcp-1.1.0.gem
 nezha-cyber-bounty-mcp --version
@@ -131,20 +223,44 @@ nezha-cyber-bounty-mcp --version
 gem 打包 `lib/**`（含 207 个技能）、`exe/`、`extension/`、`doc/`、`assets/`、
 `Makefile` 与 `THIRD_PARTY_NOTICES.md`。
 
-### 环境要求
-
-| 项目 | 要求 |
-| --- | --- |
-| Ruby | >= 3.2 |
-| Bundler | >= 2.4（开发） |
-| 浏览器 | Chrome/Edge（可选，扩展） |
-| Node.js | 可选（扩展语法检查） |
-
-完整说明见 [`doc/installation.md`](doc/installation.md)。
-
 ---
 
-## MCP 客户端
+## 多客户端 MCP 安装
+
+本项目没有“一键写入 17 款客户端”的安装器；所有客户端都使用同一条 **stdio**
+命令，按各客户端 JSON/TOML 配置手工添加即可。命令模板：
+
+```sh
+ruby /绝对路径/nezha_cyber_bounty_mcp/exe/nezha-cyber-bounty-mcp mcp
+```
+
+推荐环境变量：
+
+```json
+{
+  "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp",
+  "NEZHA_LOG_LEVEL": "trace"
+}
+```
+
+### 客户端配置矩阵
+
+| 客户端 | 配置格式 | 配置路径 | 顶层字段 |
+| :--- | :--- | :--- | :--- |
+| **Claude Desktop** | JSON | 系统 `claude_desktop_config.json` | `mcpServers` |
+| **Claude Code** | JSON | `./.mcp.json` 或 `~/.claude.json` | `mcpServers` |
+| **OpenCode** | JSON/JSONC | `~/.config/opencode/opencode.json` | `mcp` |
+| **Cursor** | JSON | `~/.cursor/mcp.json` | `mcpServers` |
+| **Trae / Trae CN** | JSON | `~/.trae/mcp.json` / `~/.trae-cn/mcp.json` | `mcpServers` |
+| **Gemini CLI** | JSON | `~/.gemini/settings.json` | `mcpServers` |
+| **Qwen Code** | JSON | `~/.qwen/settings.json` | `mcpServers` |
+| **Codex CLI** | TOML | `~/.codex/config.toml` | `[mcp_servers.*]` |
+| **VS Code / Copilot** | JSON | `Code/User/mcp.json` 或 `./.vscode/mcp.json` | `servers` |
+| **Windsurf** | JSON | `~/.codeium/windsurf/mcp_config.json` | `mcpServers` |
+| **Cline / Roo Code** | JSON | VS Code 扩展设置 | `mcpServers` |
+| **Zed** | JSON | `~/.config/zed/settings.json` | `context_servers` |
+
+> 客户端版本不同，字段可能略有变化；以其官方 MCP 文档为准。
 
 ### Claude Desktop
 
@@ -158,6 +274,20 @@ gem 打包 `lib/**`（含 207 个技能）、`exe/`、`extension/`、`doc/`、`a
         "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp",
         "NEZHA_LOG_LEVEL": "trace"
       }
+    }
+  }
+}
+```
+
+### Claude Code / Cursor / Gemini / Qwen（`.mcp.json` 风格）
+
+```json
+{
+  "mcpServers": {
+    "nezha-cyber-bounty": {
+      "command": "ruby",
+      "args": ["/绝对路径/nezha_cyber_bounty_mcp/exe/nezha-cyber-bounty-mcp", "mcp"],
+      "env": { "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp" }
     }
   }
 }
@@ -177,18 +307,137 @@ gem 打包 `lib/**`（含 207 个技能）、`exe/`、`extension/`、`doc/`、`a
 }
 ```
 
-### 通用 stdio
+### Codex CLI（TOML）
 
-```bash
-ruby /path/to/exe/nezha-cyber-bounty-mcp mcp
+```toml
+[mcp_servers.nezha-cyber-bounty]
+command = "ruby"
+args = ["/绝对路径/nezha_cyber_bounty_mcp/exe/nezha-cyber-bounty-mcp", "mcp"]
+env = { NEZHA_HOME = "/Users/you/.nezha-cyber-bounty-mcp" }
 ```
 
-- stdout：JSON-RPC（ndjson）；
-- stderr：彩色日志；
-- 支持协议 `2025-11-25` 到 `2024-10-07`；
-- 35 个工具、9 类 Resources、4 个 Prompts。
+### VS Code / Copilot
 
-详见 [`doc/mcp.md`](doc/mcp.md)。
+```json
+{
+  "servers": {
+    "nezha-cyber-bounty": {
+      "type": "stdio",
+      "command": "ruby",
+      "args": ["/绝对路径/nezha_cyber_bounty_mcp/exe/nezha-cyber-bounty-mcp", "mcp"],
+      "env": { "NEZHA_HOME": "/Users/you/.nezha-cyber-bounty-mcp" }
+    }
+  }
+}
+```
+
+### 通用 stdio 验证
+
+```sh
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | ruby exe/nezha-cyber-bounty-mcp mcp
+```
+
+- stdout：JSON-RPC（ndjson），每行一个合法 JSON；
+- stderr：彩色日志；
+- 初始化后应看到 `serverInfo.name=nezha-cyber-bounty-mcp`；
+- `tools/list` 返回 35 个工具。
+
+### 浏览器扩展
+
+扩展在 `extension/`，步骤见[浏览器桥接与扩展](#浏览器桥接与扩展)与
+[`doc/bridge.md`](doc/bridge.md)。
+
+---
+
+## MCP 协议与能力
+
+### 传输与协议版本
+
+| 项目 | 值 |
+| :--- | :--- |
+| 传输 | stdio（换行分隔 JSON-RPC 2.0 / ndjson） |
+| stdout | 只输出协议 JSON |
+| stderr | 彩色结构化日志 |
+| 协议版本 | `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05` / `2024-10-07` |
+| 未知版本 | 回退到 `2025-11-25` |
+| 帧格式 | 纯 ndjson；客户端按行发送即可 |
+
+### 工具与体积
+
+- 35 个工具，`tools/list` 响应约 **16.9 KB**；
+- 没有作用域裁剪（scope）；所有工具一次性暴露，便于客户端发现；
+- 工具按域命名：`scope_*`、`auth_*`、`bridge_*`、`skill*`、`goal_*`、
+  `report_*`、`submit_*`。
+
+| 分组 | 数量 | 代表工具 |
+| :--- | ---: | :--- |
+| 授权 | 3 | `scope_status` `scope_set` `scope_check` |
+| 平台 | 2 | `platform_list` `platform_info` |
+| 认证 | 4 | `auth_status` `auth_login` `auth_import_session` `auth_clear` |
+| 桥接 | 3 | `bridge_start` `bridge_status` `bridge_stop` |
+| 守卫 | 1 | `guard_check` |
+| 技能 | 4 | `skills_list` `skill_read` `skill_search` `pentest_plan` |
+| 目标 | 8 | `goal_create` `goal_advance` `goal_loop` `goal_status` … |
+| 报告 | 7 | `report_draft` `report_validate` `report_export` … |
+| 提交 | 3 | `submit_prepare` `submit_confirm` `submit_status` |
+
+### 工作流工具
+
+- `scope_set`：登记书面授权，后续测试/提交全部受它约束；
+- `pentest_plan`：强制读取 207 个技能目录，生成八阶段测试计划；
+- `goal_create` + `goal_loop`：自动目标与循环工程；
+- `report_draft` + `report_validate`：中文报告与七道门；
+- `submit_prepare` + `submit_confirm`：浏览器填表与用户确认提交；
+- `guard_check`：随时检查 DDoS/压测红线。
+
+### MCP Resources
+
+共 213 个 Resource（6 个静态 + 207 个技能文档），按类别：
+
+| URI | 内容 |
+| :--- | :--- |
+| `nezha://skills` | 技能索引 JSON |
+| `nezha://skills/{id}` | 技能 Markdown 正文（207 个） |
+| `nezha://platforms` | 16 家平台元数据 |
+| `nezha://scope` | 授权范围摘要 |
+| `nezha://reports` / `{id}` | 报告摘要 / Markdown 全文 |
+| `nezha://goals` / `{id}` | 目标列表 / 完整状态 |
+| `nezha://bridge` | 桥接状态与最近命令 |
+
+`resources/templates/list` 提供 `skills/{id}`、`reports/{id}`、`goals/{id}` 三个模板。
+
+### MCP Prompts
+
+| 提示词 | 用途 |
+| :--- | :--- |
+| `pre_submit_check` | 读取报告并跑七道门，列出修复项 |
+| `plan_pentest` | 指引读取技能目录并生成计划 |
+| `draft_report` | 按平台规范起草报告 |
+| `engineering_loop` | 目标循环：advance → action → complete |
+
+### 日志与可观测性
+
+- 默认 `NEZHA_LOG_LEVEL=trace`（最大 verbosity）；
+- 每次请求记录 `TRACE`（方法、参数键）、`RPC <-` 或 `TOOL`（结果、大小、耗时）；
+- `START/INIT/NOTIFY/STOP` 记录生命周期与会话统计；
+- 客户端可调用 `logging/setLevel` 运行时降低日志；
+- 颜色：`NEZHA_LOG_COLOR=auto|always|never`，`NO_COLOR=1` 关闭；
+- 明文审计：`~/.nezha-cyber-bounty-mcp/mcp.log`（0600，无 ANSI）；
+- 只记录参数键，不记录参数值/密码/Cookie/token。
+
+### 安全模型
+
+- 授权范围守卫：未登记/过期/越界拒绝测试计划与提交；
+- BAN=DDoS：入口拦截动作型参数，报告校验器拦截流量工具命令；
+- AES-256-GCM 保险库：凭证与 Cookie 本地加密，密钥/口令模式；
+- 桥接只监听 `127.0.0.1`，Bearer Token，token 0600；
+- 自动提交需要用户确认 + 七道门 + 授权 + 桥接 + 扩展开关；
+- 工具不返回明文密码/Cookie。
+
+完整协议说明见 [`doc/mcp.md`](doc/mcp.md)，工具参数见 [`doc/tools.md`](doc/tools.md)。
 
 ---
 

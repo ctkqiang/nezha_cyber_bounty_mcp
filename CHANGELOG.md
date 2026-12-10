@@ -1,6 +1,8 @@
 ## [Unreleased]
 
 - 品牌统一为「哪吒网络安全渗透MCP」（CLI 横幅、文档、扩展、Logo 元数据、MCP instructions）。
+- README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
+  两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
 ## [1.1.0] - 2026-12-10
 

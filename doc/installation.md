@@ -17,6 +17,12 @@ Ruby 依赖为空（gemspec 无 runtime dependency），测试依赖为 `rake`�
 ```bash
 git clone https://github.com/ctkqiang/nezha_cyber_bounty_mcp.git
 cd nezha_cyber_bounty_mcp
+make setup            # bundle install + 彩色 doctor 体检
+```
+
+或手动执行：
+
+```bash
 bundle install
 bundle exec rake test
 ```
