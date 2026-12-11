@@ -94,7 +94,7 @@ nezha-cyber-bounty-mcp platforms
 
 ```bash
 nezha-cyber-bounty-mcp skills                # 前 40 个
-nezha-cyber-bounty-mcp skills --all          # 全部 245 个
+nezha-cyber-bounty-mcp skills --all          # 全部 246 个
 nezha-cyber-bounty-mcp skills xss            # 搜索
 nezha-cyber-bounty-mcp skills --limit 20
 ```

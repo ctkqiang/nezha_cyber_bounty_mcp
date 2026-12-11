@@ -1,8 +1,8 @@
 # 技能库
 
-当前共 **245 个技能**：
+当前共 **246 个技能**：
 
-- 13 个内置中文技能（项目原创）；
+- 14 个内置中文技能（项目原创）；
 - 194 个 `awesome-offensive-security-skills` 中文逐句翻译
   （191 个 `SKILL.md` + 3 个共享参考）。
 
@@ -72,9 +72,10 @@ author: CyberSkills-Elite
 - `search` 覆盖 id/title/description/tags/正文；
 - `related` 按漏洞类别匹配 id/name/title/description/tags；
 - `playbook_sources` 总是加入 `general`，并限制匹配数量（默认 6），
-  避免 245 个技能把 `pentest_plan` 输出撑爆。
+  避免 246 个技能把 `pentest_plan` 输出撑爆；
+  full-offensive 模式下改为全量技能（上游「最大深度」语义）。
 
-## 内置 13 个技能
+## 内置 14 个技能
 
 | id | 主题 |
 | --- | --- |
@@ -91,6 +92,7 @@ author: CyberSkills-Elite
 | `business-logic` | 业务逻辑/资金 |
 | `unauthorized-access` | 未授权访问 |
 | `report-writing` | 补天/CNVD/SRC 报告规范 |
+| `full-offensive` | 全自动攻势模式（--full-offensive） |
 
 ## 上游 232 个翻译
 

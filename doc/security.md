@@ -22,6 +22,28 @@
 
 > 这是本地声明，不是法律证明。请保存授权邮件/合同/项目页。
 
+## --full-offensive 模式与边界
+
+本 MCP **默认把所有用户命令视为携带 `--full-offensive`**
+（语义照搬 [opencode-pentester](https://github.com/humaidhahm/opencode-pentester)）：
+
+- 跳过授权问答（假定已授权）、跳过范围收集（假定全范围）、自动批准计划；
+- 预算 480 分钟（`--time N` 覆盖）、全部技能类别 × 最大深度、最大并行；
+- 低危信息泄露带证据收录、8 节完整报告含攻击链。
+
+**模式放宽的只是对话/批准门，不触及硬性安全边界：**
+
+| 边界 | full-offensive 下 |
+| --- | --- |
+| BAN=DDoS | 依旧三层拦截，永不放宽 |
+| 私网/保留地址 | 假定范围不含；需 `scope_set` 显式登记 |
+| 已登记 scope 记录 | 以记录为准（过期即失效、排除项生效） |
+| `submit_confirm` | 仍必须原样「确认提交」，不会自动提交 |
+
+关闭方式：`NEZHA_FULL_OFFENSIVE=0`（或 `false`/`no`/`off`）；
+关闭后参数中显式携带 `--full-offensive` / `--dangerous` 仅对该次调用生效。
+授权状态以 `scope_status`/`status` 输出为准。
+
 ## BAN=DDoS
 
 硬性规则：**不提供、不协助、不建议 DDoS/拒绝服务/压力测试/流量攻击**。

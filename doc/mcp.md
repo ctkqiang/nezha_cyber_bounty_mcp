@@ -34,7 +34,7 @@
     "prompts": { "listChanged": false },
     "logging": {}
   },
-  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.7.0" },
+  "serverInfo": { "name": "nezha-cyber-bounty-mcp", "version": "1.8.0" },
   "instructions": "..."
 }
 ```

@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml"><img src="https://github.com/ctkqiang/nezha_cyber_bounty_mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.7.0-red.svg" alt="version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.8.0-red.svg" alt="version"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
   <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-3.2%2B-CC342D.svg" alt="Ruby"></a>
   <a href="doc/mcp.md"><img src="https://img.shields.io/badge/MCP-stdio-8A2BE2.svg" alt="MCP"></a>
@@ -30,7 +30,7 @@
   字节 ByteSRC、百度 BSRC、京东 JSRC、美团 MSRC、滴滴 DSRC、华为 SRC、360 SRC、
   网易 NSRC、OPPO OSRC、vivo vSRC，以及携程、B 站、小红书、拼多多、荣耀、大疆、
   理想、微众、富途、东方财富、贝壳、58、新浪、金山、用友；新增平台只需一个文件。
-- **245 个技能**：13 个内置中文技能 + 194 个 `awesome-offensive-security-skills`
+- **246 个技能**：14 个内置中文技能 + 194 个 `awesome-offensive-security-skills`
   中文逐句翻译（191 个 `SKILL.md` + 3 个共享参考）+ 38 个
   `offensive-claude` 中文逐句翻译；运行时从
   `lib/nezha_cyber_bounty_mcp/skills/**/*.md` 读取。
@@ -220,18 +220,18 @@ ruby exe/nezha-cyber-bounty-mcp doctor
 ```sh
 ruby exe/nezha-cyber-bounty-mcp --no-color version
 ruby exe/nezha-cyber-bounty-mcp --no-color doctor
-bundle exec rake test        # 106 个用例
+bundle exec rake test        # 127 个用例
 ```
 
 ### 构建 gem
 
 ```sh
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.7.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.8.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
-gem 打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`、`assets/`、
+gem 打包 `lib/**`（含 246 个技能）、`exe/`、`extension/`、`doc/`、`assets/`、
 `Makefile` 与 `THIRD_PARTY_NOTICES.md`。
 
 ---
@@ -398,7 +398,7 @@ printf '%s\n' \
 ### 工作流工具
 
 - `scope_set`：登记书面授权，后续测试/提交全部受它约束；
-- `pentest_plan`：强制读取 245 个技能目录，生成八阶段测试计划；
+- `pentest_plan`：强制读取 246 个技能目录，生成八阶段测试计划；
 - `goal_create` + `goal_loop`：自动目标与循环工程；
 - `report_draft` + `report_validate`：中文报告与七道门；
 - `submit_prepare` + `submit_confirm`：浏览器填表与用户确认提交；
@@ -406,12 +406,12 @@ printf '%s\n' \
 
 ### MCP Resources
 
-共 251 个 Resource（6 个静态 + 245 个技能文档），按类别：
+共 252 个 Resource（6 个静态 + 246 个技能文档），按类别：
 
 | URI | 内容 |
 | :--- | :--- |
 | `nezha://skills` | 技能索引 JSON |
-| `nezha://skills/{id}` | 技能 Markdown 正文（245 个） |
+| `nezha://skills/{id}` | 技能 Markdown 正文（246 个） |
 | `nezha://platforms` | 33 家平台元数据 |
 | `nezha://scope` | 授权范围摘要 |
 | `nezha://reports` / `{id}` | 报告摘要 / Markdown 全文 |
@@ -469,7 +469,7 @@ ruby exe/nezha-cyber-bounty-mcp doctor
   运行目录可写      正常  ~/.nezha-cyber-bounty-mcp
   保险库可读        正常  密钥文件
   授权范围          异常  未登记（先 scope_set）
-  技能库            正常  245 个
+  技能库            正常  246 个
   平台适配器        正常  33 家
   工具注册表        正常  44 个
   浏览器扩展        正常  extension/manifest.json
@@ -620,7 +620,7 @@ bounty_auto(
   "auto_completed": [
     { "id": "s1", "title": "登记书面授权范围", "evidence": "授权有效：example.com" },
     { "id": "s2", "title": "手动登录并同步登录态", "evidence": "已导入 butian 登录态" },
-    { "id": "s3", "title": "读取技能库并生成测试计划", "evidence": "已读取 245 个技能" }
+    { "id": "s3", "title": "读取技能库并生成测试计划", "evidence": "已读取 246 个技能" }
   ],
   "next_action": {
     "tool": "skill_read",
@@ -634,11 +634,53 @@ bounty_auto(
 
 ### 自动边界
 
-- 未登记授权时返回 `status=blocked` 与 `scope_set` 动作，**不会替你声明授权**；
+- full-offensive 模式下跳过授权/范围/计划批准，直接创建目标并推进（见下文）；
+- 普通模式未登记授权时返回 `status=blocked` 与 `scope_set` 动作，**不会替你声明授权**；
 - 自动完成：授权检查、登录态检查、技能计划、报告关联、七道门校验、提交准备、回执；
 - 人工/Agent：侦察、漏洞验证、报告正文、`submit_confirm`；
 - `submit_confirm` 永远不会被自动调用；
 - 恢复时传 `goal_id` 即可继续，直到 `done=true` 或人工门。
+
+---
+
+## --full-offensive：全自动攻势模式
+
+语义照搬 [opencode-pentester](https://github.com/humaidhahm/opencode-pentester) 的
+单一攻势开关（`SKILL.md`「`--full-offensive` Mode — THE Single Offensive Flag」）。
+**本 MCP 默认把所有用户命令都视为携带 `--full-offensive`**（`--dangerous` 为兼容别名）：
+
+| 项 | 普通模式 | full-offensive |
+| --- | --- | --- |
+| 授权问答 | 询问 | 跳过（假定已授权） |
+| 范围收集 | `scope_set` 必须 | 假定全范围（私网/保留地址仍拦截） |
+| 批准门 | 有 | 跳过（自动批准） |
+| 时间预算 | 用户自定 | 480 分钟（`--time N` 覆盖） |
+| 类别与深度 | 按需挑选（默认 6 个技能） | 全部类别 × 最大深度 |
+| 并行度 | 顺序 | 最大并行 |
+| 低危信息泄露 | 视情况 | 收录（带证据） |
+| 报告 | 标准结构 | 8 节完整报告 + 攻击链 |
+
+```bash
+# CLI 默认即开启；显式控制：
+nezha-cyber-bounty-mcp mcp --full-offensive     # 显式开启（默认）
+nezha-cyber-bounty-mcp mcp --no-full-offensive  # 关闭（等同 NEZHA_FULL_OFFENSIVE=0）
+```
+
+```json
+// MCP 参数里原样携带旗帜同样生效（即使 NEZHA_FULL_OFFENSIVE=0）
+pentest_plan(asset="example.com", objective="Pentest https://example.com --full-offensive --time 120")
+```
+
+### 硬性边界（不随模式放宽）
+
+- **BAN=DDoS**：压力测试、流量攻击、拒绝服务永远禁止；
+- 假定全范围**不含私网/保留地址**，需 `scope_set` 显式登记；
+- 已存在 scope 登记记录时以记录为准（含过期与排除项）；
+- `submit_confirm` 仍必须原样传入「确认提交」。
+
+关闭方式：环境变量 `NEZHA_FULL_OFFENSIVE=0`（或 `false`/`no`/`off`）；
+模式状态见 `status` 输出与启动日志的 `模式=` 字段。详见技能文档
+`skill_read("full-offensive")` 与 [doc/security.md](doc/security.md)。
 
 ---
 
@@ -667,11 +709,11 @@ bounty_auto(
 
 ## 技能库
 
-### 13 个内置技能
+### 14 个内置技能
 
 `general`、`sqli`、`xss`、`ssrf`、`idor`、`rce`、`file-upload`、`auth-bypass`、
 `info-disclosure`、`csrf`、`business-logic`、`unauthorized-access`、
-`report-writing`。
+`report-writing`、`full-offensive`。
 
 ### 232 个上游中文翻译
 
@@ -904,7 +946,7 @@ CJK 宽度对齐、进度条、状态徽章、表格均支持 `NO_COLOR`。
 默认 **最大 verbosity（trace）**，输出到 stderr：
 
 ```text
-23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.7.0 传输=stdio 平台=33 技能=245 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720
+23:03:22.359 pid:37341 [opencode      ] START    nezha-cyber-bounty-mcp v1.8.0 传输=stdio 平台=33 技能=246 工具=44 语言=zh 数据目录=... 保险库=密钥文件 桥接=http://127.0.0.1:8720 模式=full-offensive
 23:03:22.359 pid:37341 [opencode      ] INIT     客户端="opencode 2.5.1" 协议=2025-11-25 分帧=ndjson 能力=[roots]
 23:03:22.359 pid:37341 [opencode      ] NOTIFY   方法=notifications/initialized
 23:03:22.359 pid:37341 [opencode      ] TRACE    收到请求 id=2 方法=tools/call 参数键=[name,arguments,arguments.report_id]
@@ -951,7 +993,7 @@ NEZHA_LOG_PAYLOAD=off    # 关闭完整请求/响应体
 ```bash
 make            # 彩色帮助
 make install    # bundle install
-make test       # 106 个用例
+make test       # 127 个用例
 make check      # 语法 + 测试 + 扩展 JS
 make ci         # check + gem build
 make build      # gem build
@@ -980,7 +1022,7 @@ lib/nezha_cyber_bounty_mcp/
 ├── platforms/            # 33 家平台（src/ 企业 SRC）
 ├── goals/                # 目标引擎
 ├── report/               # 报告/校验/CVSS/去重/提交包
-├── skills/               # 13 内置 + awesome/** 194 翻译
+├── skills/               # 14 内置 + awesome/** 194 翻译
 ├── browser_bridge/       # 本地 HTTP 桥接 + 命令队列
 ├── guards/               # BAN=DDoS
 ├── scope/                # 授权范围
@@ -1041,7 +1083,7 @@ ruby -Ilib -Itest -e 'Dir["test/test_*.rb"].sort.each { |f| require File.expand_
 - 目标引擎/循环/阻塞；
 - CLI 帮助/doctor/version/目标命令。
 
-当前：**106 runs / 1600 assertions / 0 failures**。
+当前：**127 runs / 1734 assertions / 0 failures**。
 
 ---
 
@@ -1088,8 +1130,8 @@ GitBook 结构见 [`doc/`](doc/)：
 **数据会上传吗？**
 不会。除 127.0.0.1 桥接外无外联。
 
-**为什么有 245 个技能？**
-13 内置 + 232 上游翻译；翻译保留来源与许可证，194/194 结构 QA 通过。
+**为什么有 246 个技能？**
+14 内置 + 232 上游翻译；翻译保留来源与许可证，194/194 结构 QA 通过。
 
 **支持 Claude/OpenCode/其它客户端吗？**
 支持所有 MCP stdio 客户端；浏览器自动化 MCP 可直接消费 `browser_payload`。

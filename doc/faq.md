@@ -94,9 +94,9 @@ unblock 工具；可重新创建目标。
 
 ## 技能
 
-### 为什么有 245 个技能？
+### 为什么有 246 个技能？
 
-13 个内置中文技能 + 194 个 `awesome-offensive-security-skills` 中文逐句翻译
+14 个内置中文技能 + 194 个 `awesome-offensive-security-skills` 中文逐句翻译
 + 38 个 `offensive-claude` 中文逐句翻译。翻译保留来源、许可证与作者。
 
 ### 翻译是机翻吗？
@@ -112,7 +112,7 @@ CVE 与工具名；awesome 194/194、offensive-claude 38/38 通过结构 QA。�
 
 ### 为什么 `pentest_plan` 不包含所有匹配技能？
 
-避免 245 个技能导致输出爆炸；默认 general + 最多 6 个匹配。
+避免 246 个技能导致输出爆炸；默认 general + 最多 6 个匹配。
 用更具体的 `bug_classes` 缩小范围。
 
 ## 报告

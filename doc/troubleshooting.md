@@ -171,7 +171,7 @@ NEZHA_LOG_LEVEL=warning
 
 ### `skills_list` 很慢/返回很大
 
-245 个技能。用 `skill_search` 或 `skills --limit`；MCP `skills_list` 建议加
+246 个技能。用 `skill_search` 或 `skills --limit`；MCP `skills_list` 建议加
 查询参数（后续版本支持分页）。
 
 ### `pentest_plan` 输出太长

@@ -11,7 +11,7 @@ lib/nezha_cyber_bounty_mcp/
 │   └── src/              # 企业 SRC
 ├── goals/                # 目标引擎
 ├── report/               # 报告构建/校验/存储/去重/CVSS/提交包
-├── skills/               # 13 内置 + awesome/** 194 翻译
+├── skills/               # 14 内置 + awesome/** 194 翻译
 ├── browser_bridge/       # 本地 HTTP 桥接 + 命令队列
 ├── guards/               # BAN=DDoS
 ├── scope/                # 授权范围

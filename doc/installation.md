@@ -49,11 +49,11 @@ printf '%s\n' \
 
 ```bash
 gem build nezha_cyber_bounty_mcp.gemspec
-gem install ./nezha_cyber_bounty_mcp-1.7.0.gem
+gem install ./nezha_cyber_bounty_mcp-1.8.0.gem
 nezha-cyber-bounty-mcp --version
 ```
 
-gem 会打包 `lib/**`（含 245 个技能）、`exe/`、`extension/`、`doc/`、
+gem 会打包 `lib/**`（含 246 个技能）、`exe/`、`extension/`、`doc/`、
 `assets/`、`Makefile`、`THIRD_PARTY_NOTICES.md` 与 README。
 
 ## MCP 客户端配置
@@ -152,7 +152,7 @@ bundle install
 bundle exec rake test
 ```
 
-运行时数据兼容 1.0.0 → 1.7.0；新增的 `goals.json` 会自动创建。升级前建议备份
+运行时数据兼容 1.0.0 → 1.8.0；新增的 `goals.json` 会自动创建。升级前建议备份
 `~/.nezha-cyber-bounty-mcp/`。
 
 ## 卸载

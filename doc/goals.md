@@ -82,6 +82,9 @@
 | `prepare` | 报告状态为 prepared/awaiting_manual/submitted |
 | `receipt` | 报告状态为 submitted |
 
+> full-offensive 模式下（默认开启），`scope` 步骤在未登记 scope 文件时
+> 按“假定全范围授权”自动完成（证据注明 full-offensive），其余步骤不变。
+
 遇到人工步骤时返回：
 
 ```json
@@ -165,8 +168,9 @@ nezha-cyber-bounty-mcp goal-loop G-20261210-AB12CD 10
 - `s9`（提交）永远需要人工：`goal_advance` 不会自动调用 `submit_confirm`；
 - `submit_confirm` 本身还要求原样传入「确认提交」；
 - 扩展 `allowAutoSubmit` 默认关闭；
-- 任何步骤都不得跳过授权范围与七道门；
-- `BAN=DDoS` 对目标引擎同样生效（`test_types` 被入口守卫拦截）。
+- 任何步骤都不得跳过七道门；
+- `BAN=DDoS` 对目标引擎同样生效（`test_types` 被入口守卫拦截）；
+- full-offensive 模式放宽的只是授权/范围/计划批准门，不触及上述限制。
 
 ## 阻塞与恢复
 
