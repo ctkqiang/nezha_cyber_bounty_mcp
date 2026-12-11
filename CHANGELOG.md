@@ -4,6 +4,23 @@
 - README 安装/MCP 章节按 `nzhackeronemcp` 中文风格重写：环境要求、国内 Ruby 镜像、
   两命令安装、多客户端 MCP 配置矩阵、MCP 协议与能力；新增 `make setup` 一键安装。
 
+## [1.8.0] - 2026-12-11
+
+### 新增
+
+- `--full-offensive` 模式（默认开启）：跳过授权问答/范围收集/计划批准，
+  预算 480 分钟（`--time N` 覆盖），全部技能类别 × 最大深度；
+  `NEZHA_FULL_OFFENSIVE=0` 关闭，`--full-offensive`/`--dangerous` 单次覆盖；
+- 私网/保留地址仍要求 `scope_set` 显式登记；BAN=DDoS 与 `submit_confirm` 原样确认不变；
+- 新增内置技能 `full-offensive`（技能总数 246）；
+- 报告七道门在 full-offensive 下使用假定范围，私网目标仍拒绝；
+- CLI 增加 `--full-offensive`/`--dangerous`/`--no-full-offensive`。
+
+### 变更
+
+- 版本 1.7.0 → 1.8.0；测试 127 runs / 1734 assertions；
+- 文档、README、第三方声明补充 opencode-pentester MIT 语义来源。
+
 ## [1.7.0] - 2026-12-11
 
 ### 新增

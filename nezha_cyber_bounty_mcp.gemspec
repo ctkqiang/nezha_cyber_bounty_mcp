@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
     包含授权范围守卫、BAN=DDoS 封禁守卫、AES-256-GCM 凭证保险库、
     44 个工具（含 FOFA/Censys 被动侦察、bounty_auto 自动赏金、
     MITRE/STRIDE/PASTA/OWASP/NIST 框架映射）、
-    245 个技能（13 个内置 + 232 个上游中文翻译）、
+    246 个技能（14 个内置 + 232 个上游中文翻译）、
     自动目标引擎与循环工程、彩色 CLI、报告七道门、CVSS 3.1 计算，
     以及配合 Chrome/Edge 扩展的本地浏览器桥接，
     实现登录态同步、表单自动填充与提交回执回传。
