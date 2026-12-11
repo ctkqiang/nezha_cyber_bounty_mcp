@@ -19,14 +19,21 @@ class TestCli < Minitest::Test
     Dir.mktmpdir("nezha-cli-test") do |dir|
       previous_home = ENV["NEZHA_HOME"]
       previous_port = ENV["NEZHA_BRIDGE_PORT"]
+      previous_offensive = ENV["NEZHA_FULL_OFFENSIVE"]
       ENV["NEZHA_HOME"] = dir
       ENV["NEZHA_BRIDGE_PORT"] = "0"
+      ENV["NEZHA_FULL_OFFENSIVE"] = "0"
       NezhaCyberBountyMcp.reset_app!
       yield dir
     ensure
       NezhaCyberBountyMcp.reset_app!
       ENV["NEZHA_HOME"] = previous_home
       ENV["NEZHA_BRIDGE_PORT"] = previous_port
+      if previous_offensive.nil?
+        ENV.delete("NEZHA_FULL_OFFENSIVE")
+      else
+        ENV["NEZHA_FULL_OFFENSIVE"] = previous_offensive
+      end
     end
   end
 

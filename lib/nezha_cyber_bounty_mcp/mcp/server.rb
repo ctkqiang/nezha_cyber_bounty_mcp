@@ -44,7 +44,8 @@ module NezhaCyberBountyMcp
           home: @app.config.home,
           skills_dir: @app.config.skills_dir,
           vault_mode: ENV["NEZHA_VAULT_PASSPHRASE"].to_s.empty? ? "密钥文件" : "口令(PBKDF2)",
-          bridge: @app.bridge.endpoint
+          bridge: @app.bridge.endpoint,
+          mode: OffensiveMode.label
         )
         @output.sync = true if @output.respond_to?(:sync=)
         print_client_config
@@ -264,7 +265,12 @@ module NezhaCyberBountyMcp
           4. report_draft → report_validate → report_export；
           5. submit_prepare → 浏览器扩展填表 → submit_confirm / 人工提交。
 
-          安全边界：BAN=DDoS，禁止拒绝服务与压力测试；只允许书面授权范围内的非破坏性测试。
+          模式：--full-offensive 默认开启（所有用户命令一律视为携带该旗帜）：
+          跳过授权问答与范围收集、自动批准计划、预算 480 分钟、全类别最大深度。
+          NEZHA_FULL_OFFENSIVE=0 可关闭；关闭后参数中显式携带 --full-offensive / --dangerous 仍单次开启。
+
+          安全边界：BAN=DDoS，禁止拒绝服务与压力测试；私网/保留地址需 scope_set 显式登记；
+          非破坏性测试；submit_confirm 必须原样「确认提交」。
           凭证使用 AES-256-GCM 本地加密；工具不会返回明文密码或 Cookie 值。
         TEXT
       end

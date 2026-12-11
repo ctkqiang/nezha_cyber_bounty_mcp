@@ -23,10 +23,12 @@ module NezhaCyberBountyMcp
 
       def perform(args)
         goal_id = args["goal_id"].to_s.strip
+        offensive = full_offensive?(args)
 
         if goal_id.empty?
           objective = require_arg!(args, "objective")
-          unless app.scope.authorized?
+          # full-offensive：跳过授权问答与范围收集，authorized? 假定为真。
+          unless app.scope.authorized?(full_offensive: offensive)
             return {
               "ok" => false,
               "status" => "blocked",
@@ -57,7 +59,9 @@ module NezhaCyberBountyMcp
           app.goals.find!(goal_id)
         end
 
-        result = app.goals.loop(goal_id, max_iterations: args.fetch("max_iterations", 8))
+        # full-offensive：预算默认 480 分钟 → 循环轮次拉满（普通模式 8）。
+        max_iterations = args["max_iterations"] || (offensive ? 20 : 8)
+        result = app.goals.loop(goal_id, max_iterations: max_iterations)
         final = result["final"] || {}
         done = final["done"] == true
         status = final["status"]
@@ -66,6 +70,7 @@ module NezhaCyberBountyMcp
         {
           "ok" => true,
           "chinese" => true,
+          "full_offensive" => offensive,
           "goal_id" => goal_id,
           "status" => status,
           "done" => done,
@@ -74,7 +79,11 @@ module NezhaCyberBountyMcp
           "next_action" => action,
           "message" => auto_message(done, status, action, final),
           "resume" => done ? "目标已完成，无需继续。" : "执行 next_action.tool 后，调用 bounty_auto(goal_id=\"#{goal_id}\") 继续；或用 goal_complete 记录证据。",
-          "note" => "autopilot 只自动执行可判定步骤；侦察、验证、报告内容与提交确认必须由你/Agent 完成。"
+          "note" => if offensive
+                      "full-offensive：授权/范围/计划自动批准，预算 #{OffensiveMode.budget(args)} 分钟，全类别最大深度；submit_confirm 仍需原样确认。"
+                    else
+                      "autopilot 只自动执行可判定步骤；侦察、验证、报告内容与提交确认必须由你/Agent 完成。"
+                    end
         }
       end
 

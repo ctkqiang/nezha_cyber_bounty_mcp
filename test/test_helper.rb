@@ -12,14 +12,17 @@ require "stringio"
 
 module TestHelpers
   # 在临时目录里构建一个完整 App，避免污染真实 ~/.nezha-cyber-bounty-mcp。
-  def with_app(port: 0)
+  # offensive: true 时按 full-offensive 模式运行（默认关闭，覆盖原有普通模式测试）。
+  def with_app(port: 0, offensive: false)
     Dir.mktmpdir("nezha-test") do |dir|
       previous_port = ENV["NEZHA_BRIDGE_PORT"]
       previous_passphrase = ENV["NEZHA_VAULT_PASSPHRASE"]
       previous_copy = ENV["NEZHA_COPY_CONFIG"]
+      previous_offensive = ENV["NEZHA_FULL_OFFENSIVE"]
       ENV["NEZHA_BRIDGE_PORT"] = port.to_s
       ENV.delete("NEZHA_VAULT_PASSPHRASE")
       ENV["NEZHA_COPY_CONFIG"] = "off"
+      ENV["NEZHA_FULL_OFFENSIVE"] = offensive ? "1" : "0"
       config = NezhaCyberBountyMcp::Config.new(home: dir)
       app = NezhaCyberBountyMcp::App.new(config: config)
       yield app, dir
@@ -28,6 +31,11 @@ module TestHelpers
       ENV["NEZHA_BRIDGE_PORT"] = previous_port
       ENV["NEZHA_VAULT_PASSPHRASE"] = previous_passphrase if previous_passphrase
       ENV["NEZHA_COPY_CONFIG"] = previous_copy
+      if previous_offensive.nil?
+        ENV.delete("NEZHA_FULL_OFFENSIVE")
+      else
+        ENV["NEZHA_FULL_OFFENSIVE"] = previous_offensive
+      end
     end
   end
 

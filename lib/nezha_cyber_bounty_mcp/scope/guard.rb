@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
+require "ipaddr"
 require "uri"
 require "time"
 
@@ -10,8 +11,19 @@ module NezhaCyberBountyMcp
     #
     # 测试/提交类工具必须先在本地登记书面授权范围，否则拒绝执行。
     # 支持通配符（*.example.com）、子域匹配、IP 精确匹配与排除项。
+    #
+    # full-offensive 模式下跳过范围收集对话框、假定全范围授权，
+    # 但私网/保留地址（对齐 opencode-pentester scope_guard.py 的
+    # BANNED_NETWORKS）仍需 scope_set 显式登记后才放行。
     class Guard
       AUTHORIZATION_PHRASE = "我确认已获得目标所有者的书面授权"
+
+      ASSUMED_SCOPE_BANNED_NETWORKS = %w[
+        0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16
+        172.16.0.0/12 192.0.0.0/24 192.0.2.0/24 192.168.0.0/16 198.18.0.0/15
+        198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4
+        ::/128 ::1/128 fc00::/7 fe80::/10 ff00::/8 2001:db8::/32
+      ].freeze
 
       attr_reader :config
 
@@ -31,7 +43,9 @@ module NezhaCyberBountyMcp
         raise ScopeError, "授权范围文件已损坏：#{@config.scope_path}"
       end
 
-      def authorized?
+      def authorized?(full_offensive: nil)
+        return full_scope_assumed?(full_offensive) unless configured?
+
         record = data
         return false unless record && record["authorized"] == true
 
@@ -41,6 +55,14 @@ module NezhaCyberBountyMcp
         Time.parse(expires_at) > Time.now
       rescue ArgumentError
         false
+      end
+
+      # full-offensive 且未登记 scope 文件：跳过范围收集、假定全范围。
+      # 已存在登记记录时以记录为准（含过期与排除项，用户数据优先）。
+      # 工具可把本次调用的旗帜判断传入 full_offensive:，未传时按环境变量判定。
+      def full_scope_assumed?(full_offensive = nil)
+        offensive = full_offensive.nil? ? OffensiveMode.full_offensive? : full_offensive
+        offensive && !configured?
       end
 
       def authorize!(statement:, domains:, exclusions: [], expires_at: nil)
@@ -65,31 +87,52 @@ module NezhaCyberBountyMcp
         record
       end
 
-      def in_scope?(target)
-        return false unless authorized?
+      def in_scope?(target, full_offensive: nil)
+        return false unless authorized?(full_offensive: full_offensive)
 
         host = extract_host(target)
         return false if host.nil? || host.empty?
         return false if excluded?(host)
+        return !assumed_banned?(host) if full_scope_assumed?(full_offensive)
 
         Array(data["domains"]).any? { |domain| host_matches?(host, domain) }
       end
 
-      def assert_authorized!(target = nil)
-        raise ScopeError, "尚未登记授权范围，请先调用 scope_set 并确认书面授权。" unless authorized?
+      def assert_authorized!(target = nil, full_offensive: nil)
+        unless authorized?(full_offensive: full_offensive)
+          raise ScopeError, "尚未登记授权范围，请先调用 scope_set 并确认书面授权。"
+        end
 
-        if target && !in_scope?(target)
+        if target && !in_scope?(target, full_offensive: full_offensive)
+          if full_scope_assumed?(full_offensive)
+            raise ScopeError,
+                  "目标 #{target} 命中私网/保留地址，full-offensive 假定范围拒绝执行；" \
+                  "请用 scope_set 显式登记该内部资产后重试。"
+          end
           raise ScopeError, "目标 #{target} 不在已登记授权范围内，已拒绝执行。"
         end
 
         true
       end
 
-      def summary
+      def summary(full_offensive: nil)
+        if full_scope_assumed?(full_offensive)
+          return {
+            "configured" => false,
+            "authorized" => true,
+            "full_offensive" => true,
+            "domains" => ["*（假定全范围）"],
+            "exclusions" => [],
+            "expires_at" => nil,
+            "updated_at" => nil
+          }
+        end
+
         record = data
         {
           "configured" => configured?,
-          "authorized" => authorized?,
+          "authorized" => authorized?(full_offensive: full_offensive),
+          "full_offensive" => OffensiveMode.full_offensive?,
           "domains" => record&.fetch("domains", []),
           "exclusions" => record&.fetch("exclusions", []),
           "expires_at" => record&.fetch("expires_at", nil),
@@ -100,7 +143,18 @@ module NezhaCyberBountyMcp
       private
 
       def excluded?(host)
-        Array(data["exclusions"]).any? { |domain| host_matches?(host, domain) }
+        record = data
+        return false unless record
+
+        Array(record["exclusions"]).any? { |domain| host_matches?(host, domain) }
+      end
+
+      # 假定全范围时不解析 DNS：能解析成 IP 且落在私网/保留地址段即拦截。
+      def assumed_banned?(host)
+        ip = IPAddr.new(host)
+        ASSUMED_SCOPE_BANNED_NETWORKS.any? { |cidr| IPAddr.new(cidr).include?(ip) }
+      rescue IPAddr::InvalidAddressError
+        false
       end
 
       def host_matches?(host, domain)

@@ -273,7 +273,12 @@ module NezhaCyberBountyMcp
         case step["auto"]
         when "scope"
           if app.scope.authorized?
-            { completed: true, evidence: "授权有效：#{app.scope.summary['domains'].join('、')}" }
+            evidence = if app.scope.full_scope_assumed?
+                         "full-offensive：假定全范围授权（未登记 scope 文件，私网/保留地址仍拦截）"
+                       else
+                         "授权有效：#{app.scope.summary['domains'].join('、')}"
+                       end
+            { completed: true, evidence: evidence }
           else
             { completed: false, reason: "尚未登记授权", action: action(step, "先登记书面授权范围", arguments: { "domains" => [goal["asset"] || "目标域名"] }, requires_human: false) }
           end
@@ -368,11 +373,19 @@ module NezhaCyberBountyMcp
         {
           "should_continue" => goal["status"] != "done" && goal["status"] != "blocked",
           "protocol" => "调用 goal_loop 自动推进；遇到 action 时执行建议工具；完成后 goal_complete；循环直到 done。",
-          "guardrails" => [
-            "仅限书面授权范围",
-            "BAN=DDoS：禁止压力测试/流量攻击",
-            "submit_confirm 必须由用户原样确认「确认提交」"
-          ]
+          "guardrails" => if OffensiveMode.full_offensive?
+                            [
+                              "full-offensive：假定全范围授权；私网/保留地址仍需 scope_set 显式登记",
+                              "BAN=DDoS：禁止压力测试/流量攻击",
+                              "submit_confirm 必须由用户原样确认「确认提交」"
+                            ]
+                          else
+                            [
+                              "仅限书面授权范围",
+                              "BAN=DDoS：禁止压力测试/流量攻击",
+                              "submit_confirm 必须由用户原样确认「确认提交」"
+                            ]
+                          end
         }
       end
 

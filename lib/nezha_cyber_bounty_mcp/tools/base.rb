@@ -55,8 +55,14 @@ module NezhaCyberBountyMcp
         Time.now.utc.iso8601
       end
 
-      def assert_scope!(target = nil)
-        app.scope.assert_authorized!(target.to_s.strip.empty? ? nil : target)
+      # 本次调用是否按 --full-offensive 处理（默认全开，见 OffensiveMode）。
+      def full_offensive?(args = nil)
+        OffensiveMode.full_offensive?(args)
+      end
+
+      def assert_scope!(target = nil, full_offensive: nil)
+        scope_target = target.to_s.strip.empty? ? nil : target
+        app.scope.assert_authorized!(scope_target, full_offensive: full_offensive)
       end
     end
   end

@@ -46,7 +46,8 @@ module NezhaCyberBountyMcp
       end
 
       def scope_gate(report)
-        unless @scope.authorized?
+        offensive = OffensiveMode.full_offensive?
+        unless @scope.authorized?(full_offensive: offensive)
           return gate("scope", "授权与范围", "fail", "尚未登记有效授权。请先调用 scope_set 登记书面授权范围。")
         end
 
@@ -55,8 +56,13 @@ module NezhaCyberBountyMcp
           return gate("scope", "授权与范围", "warn", "报告未填写 target_url，无法自动核对目标是否在授权范围内。")
         end
 
-        if @scope.in_scope?(target)
-          gate("scope", "授权与范围", "pass", "目标在已登记授权范围内。")
+        if @scope.in_scope?(target, full_offensive: offensive)
+          detail = if @scope.full_scope_assumed?(offensive)
+                     "full-offensive：假定全范围授权（私网/保留地址仍拦截）。"
+                   else
+                     "目标在已登记授权范围内。"
+                   end
+          gate("scope", "授权与范围", "pass", detail)
         else
           gate("scope", "授权与范围", "fail", "目标 #{target} 不在授权范围内，禁止提交。")
         end

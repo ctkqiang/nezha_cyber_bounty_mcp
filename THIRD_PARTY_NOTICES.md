@@ -73,3 +73,31 @@ lib/nezha_cyber_bounty_mcp/skills/awesome/offensive-claude/
 
 MIT License 全文见：https://opensource.org/licenses/MIT
 
+
+## opencode-pentester（--full-offensive 语义参考）
+
+本项目 `lib/nezha_cyber_bounty_mcp/mode.rb` 与技能文档
+`lib/nezha_cyber_bounty_mcp/skills/full-offensive.md` 中的
+`--full-offensive`（别名 `--dangerous`）模式语义，照搬自：
+
+- 上游仓库：https://github.com/humaidhahm/opencode-pentester
+- 上游路径：`SKILL.md`（「`--full-offensive` Mode — THE Single Offensive Flag」一节）、
+  `README.md`（「`--full-offensive`: Maximum Coverage」一节）、
+  `engine/scope_guard.py`（`BANNED_NETWORKS` 私网/保留地址段）
+- 上游许可证：MIT License
+- 上游作者：humaidhahm
+
+### 修改说明
+
+1. 将上游「用户原样打出旗帜才生效」改为本项目语义：**默认所有用户命令视为
+   携带 `--full-offensive`**，`NEZHA_FULL_OFFENSIVE=0` 可关闭；
+2. 上游「跳过授权问答/范围收集/批准门、预算 480 分钟、全类别最大深度、
+   最大并行、低危收录、8 节报告含攻击链」按 1:1 映射到本项目：
+   授权范围守卫（假定全范围）、`pentest_plan`（全量技能）、
+   `bounty_auto`/目标引擎（循环轮次拉满、scope 步骤自动完成）；
+3. 保留上游的确定性安全拦截：私网/保留地址段
+   （`engine/scope_guard.py` 的 `BANNED_NETWORKS`）映射到
+   `Scope::Guard::ASSUMED_SCOPE_BANNED_NETWORKS`；
+4. 本项目自身硬性边界不变：`BAN=DDoS`、`submit_confirm` 原样确认。
+
+MIT License 全文见：https://opensource.org/licenses/MIT

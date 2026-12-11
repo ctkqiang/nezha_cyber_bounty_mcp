@@ -72,12 +72,13 @@ module NezhaCyberBountyMcp
         @client_color = @client == "stdio" ? :gray : CLIENT_COLORS[@client.each_byte.sum % CLIENT_COLORS.size]
       end
 
-      def start(version:, platforms:, skills:, tools:, transport: "stdio", home: nil, skills_dir: nil, vault_mode: nil, bridge: nil)
+      def start(version:, platforms:, skills:, tools:, transport: "stdio", home: nil, skills_dir: nil, vault_mode: nil, bridge: nil, mode: nil)
         extras = []
         extras << "数据目录=#{home}" if home
         extras << "技能目录=#{skills_dir}" if skills_dir
         extras << "保险库=#{vault_mode}" if vault_mode
         extras << "桥接=#{bridge}" if bridge
+        extras << "模式=#{mode}" if mode
         message = "nezha-cyber-bounty-mcp v#{version} 传输=#{transport} 平台=#{platforms} 技能=#{skills} 工具=#{tools} 语言=zh"
         message = "#{message} #{extras.join(' ')}" unless extras.empty?
         write_line(:start, message)

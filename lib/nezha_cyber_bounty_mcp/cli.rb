@@ -9,7 +9,7 @@ module NezhaCyberBountyMcp
   # 交互命令输出到 stdout；MCP 模式下 stdout 只承载 JSON-RPC，日志走 stderr。
   module CLI
     HELP_ROWS = [
-      ["mcp / serve", "启动 MCP stdio 服务端（默认命令）"],
+      ["mcp / serve", "启动 MCP stdio 服务端（默认命令；默认 full-offensive，可用 --no-full-offensive 关闭）"],
       ["doctor", "环境诊断：Ruby、目录、保险库、授权、桥接、扩展"],
       ["status", "授权、登录态、报告、目标与桥接概览"],
       ["platforms", "查看 33 家中国平台矩阵"],
@@ -69,12 +69,16 @@ module NezhaCyberBountyMcp
       ENV["NEZHA_COLOR"] = "always" if args.delete("--color")
       ENV["NEZHA_LOG_LEVEL"] = "trace" if args.delete("--verbose")
       ENV["NEZHA_LOG_LEVEL"] = "warning" if args.delete("--quiet")
+      # --full-offensive / --dangerous：显式开启（默认即开启）；--no-full-offensive 关闭。
+      ENV["NEZHA_FULL_OFFENSIVE"] = "1" if args.delete("--full-offensive") || args.delete("--dangerous")
+      ENV["NEZHA_FULL_OFFENSIVE"] = "0" if args.delete("--no-full-offensive")
       args
     end
 
     def start_mcp
       if $stderr.tty?
-        $stderr.puts(UI.paint("哪吒网络安全渗透MCP 已启动（stdio）· 日志走 stderr · Ctrl-C 退出", :gray))
+        mode = OffensiveMode.env_enabled? ? "full-offensive（所有命令视为 --full-offensive）" : "normal"
+        $stderr.puts(UI.paint("哪吒网络安全渗透MCP 已启动（stdio）· 模式=#{mode} · 日志走 stderr · Ctrl-C 退出", :gray))
       end
       MCP::Server.new.start
       0
@@ -98,6 +102,8 @@ module NezhaCyberBountyMcp
           ["--color", "强制颜色（即使输出到管道）"],
           ["--verbose", "MCP 日志级别设为 trace（默认已是 trace）"],
           ["--quiet", "MCP 日志级别设为 warning"],
+          ["--full-offensive", "显式开启全自动攻势模式（默认即开启；--dangerous 为兼容别名）"],
+          ["--no-full-offensive", "关闭 full-offensive（等同 NEZHA_FULL_OFFENSIVE=0）"],
           ["-h, --help", "显示本帮助"],
           ["-v, --version", "显示版本"]
         ]
@@ -118,8 +124,10 @@ module NezhaCyberBountyMcp
       case topic
       when "mcp", "serve"
         UI.section("mcp", "启动 MCP stdio 服务端")
-        UI.say "  用法：nezha-cyber-bounty-mcp mcp"
+        UI.say "  用法：nezha-cyber-bounty-mcp mcp [--full-offensive | --no-full-offensive]"
         UI.say "  stdout 只输出 JSON-RPC；日志、彩色事件与错误全部走 stderr。"
+        UI.say "  模式：默认 full-offensive——所有用户命令视为携带 --full-offensive（跳过授权/范围/"
+        UI.say "        计划批准，预算 480 分钟，全类别最大深度）；NEZHA_FULL_OFFENSIVE=0 关闭。"
         UI.say "  客户端配置见 doc/installation.md 或 README 的「MCP 客户端」章节。"
       when "frameworks"
         UI.section("frameworks", "安全框架")
@@ -230,6 +238,7 @@ module NezhaCyberBountyMcp
       UI.section("运行状态", "授权 / 登录态 / 报告 / 目标 / 桥接")
 
       scope = app.scope.summary
+      UI.kv("模式", OffensiveMode.env_enabled? ? UI.status_badge(true, "full-offensive") : UI.status_badge(false, "normal"))
       UI.kv("授权", scope["authorized"] ? UI.status_badge(true, "有效") : UI.status_badge(false, "未登记"))
       UI.kv("授权域", Array(scope["domains"]).empty? ? "—" : Array(scope["domains"]).join("、"))
       if scope["expires_at"]
